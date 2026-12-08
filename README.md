@@ -96,6 +96,13 @@ npm run tauri -- build
 # instaladores em src-tauri/target/release/bundle/ (.deb/.rpm/.AppImage no Linux, .msi no Windows, .dmg no macOS)
 ```
 
+> **Nota honesta sobre o AppImage:** o bundle AppImage usa o `linuxdeploy`,
+> que precisa do FUSE para montar AppImages. Em VMs/contêineres sem o
+> módulo FUSE, o passo do AppImage falha — o binário, o `.deb` e o `.rpm`
+> são gerados normalmente. Nesse caso, rode só os outros bundles com
+> `npm run tauri -- build --bundles deb,rpm`. O CI do GitHub Actions (com
+> FUSE) gera os três bundles sem esse problema.
+
 ## Como testar
 
 ```bash

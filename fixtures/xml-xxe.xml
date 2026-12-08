@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE NFe [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe35260712345678000195590000000012420000012345" versao="4.00">
+      <ide><mod>55</mod><nNF>1242</nNF></ide>
+      <emit><xNome>&xxe;</xNome><CRT>3</CRT></emit>
+    </infNFe>
+  </NFe>
+</nfeProc>

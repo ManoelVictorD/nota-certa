@@ -1,0 +1,53 @@
+{
+  "dependencies": {
+    "@tauri-apps/api": "2.12.0",
+    "react": "19.2.1",
+    "react-dom": "19.2.1"
+  },
+  "description": "Validador offline de XML de NF-e/NFC-e — grupo IBS/CBS, CST e cClassTrib (NT 2025.002). Desktop (Tauri).",
+  "devDependencies": {
+    "@eslint/js": "9.39.2",
+    "@tauri-apps/cli": "2.12.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.2",
+    "eslint": "9.39.1",
+    "eslint-plugin-react-hooks": "7.0.1",
+    "globals": "16.5.0",
+    "jsdom": "27.4.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.48.1",
+    "vite": "6.4.6",
+    "vitest": "4.1.12"
+  },
+  "engines": {
+    "node": ">=24.22.3"
+  },
+  "name": "nota-certa",
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.10"
+    }
+  },
+  "private": true,
+  "scripts": {
+    "build": "tsc -b && vite build",
+    "dev": "vite",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "tabelas:atualizar": "node scripts/update-tabelas.mjs",
+    "tabelas:checar": "node scripts/update-tabelas.mjs --check",
+    "tauri": "tauri",
+    "test": "vitest run",
+    "typecheck": "tsc -b --noEmit"
+  },
+  "type": "module",
+  "version": "1.0.0",
+  "allowScripts": {
+    "esbuild@0.25.12": true
+  }
+}

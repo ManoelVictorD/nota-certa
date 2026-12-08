@@ -1,0 +1,33 @@
+[package]
+name = "nota-certa"
+version = "1.0.0"
+edition = "2021"
+description = "Validador offline de XML de NF-e/NFC-e — grupo IBS/CBS, CST e cClassTrib (NT 2025.002)."
+authors = ["Manoel Victor Duarte <victorduarterabelo@gmail.com>"]
+license = "MIT"
+repository = "https://github.com/ManoelVictorD/nota-certa"
+
+[lib]
+name = "nota_certa"
+path = "src/lib.rs"
+
+[[bin]]
+name = "nota-certa"
+path = "src/main.rs"
+
+[build-dependencies]
+# tauri-build NÃO acompanha o número do tauri: a versão 2.7.6 é a que
+# acompanha o tauri 2.12.0 (verificado em crates.io em 2026-12-06).
+tauri-build = { version = "=2.7.6", features = [] }
+
+[dependencies]
+tauri = { version = "=2.12.0", features = [] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+# Núcleo puro de validação (parser, validador, scanner, relatório).
+nota-certa-core = { path = "core" }
+
+
+[profile.release]
+lto = true
+codegen-units = 1

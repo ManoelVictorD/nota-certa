@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe35260712345678000195590000000012350000012345" versao="4.00">
+      <ide>
+        <mod>55</mod>
+        <nNF>1235</nNF>
+        <dhEmi>2026-12-07T10:05:00-03:00</dhEmi>
+        <finNFe>1</finNFe>
+        <tpAmb>1</tpAmb>
+      </ide>
+      <emit>
+        <xNome>Empresa Exemplo LTDA</xNome>
+        <CRT>3</CRT>
+      </emit>
+      <det nItem="1">
+        <prod><xProd>Caneca de cerâmica 300ml</xProd></prod>
+        <imposto>
+          <ICMS>
+            <ICMS00>
+              <orig>0</orig>
+              <CST>00</CST>
+            </ICMS00>
+          </ICMS>
+        </imposto>
+      </det>
+    </infNFe>
+  </NFe>
+</nfeProc>

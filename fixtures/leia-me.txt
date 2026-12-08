@@ -1,0 +1,1 @@
+Este arquivo não é um XML e deve ser ignorado pela varredura.
