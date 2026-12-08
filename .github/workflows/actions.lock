@@ -26,6 +26,8 @@ dependencies:
         commit: 'sha1-1b4550e929643b8b26a62303c6bd64814271a4f1'
         owner_id: 210636713
         repo_id: 985558803
+        uses:
+            - 'github/codeql-action@33d7b85da1a04171e211befe2c739303b9a4c066'
     'ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5':
         ref: 'v2.6.0'
         commit: 'sha1-23f22cd43608bae7a1f1fa2603d7314dee9538a5'
