@@ -214,7 +214,6 @@ export default function App() {
           <input
             ref={pastaRef}
             type="file"
-            // @ts-expect-error webkitdirectory não existe na tipagem do React
             webkitdirectory=""
             multiple
             accept=".xml"
