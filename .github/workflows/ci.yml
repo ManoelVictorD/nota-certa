@@ -317,8 +317,11 @@ jobs:
       # mcp==1.29.0 exato, e o arquivo .github/semgrep-requirements.txt
       # criava 6 alertas do Dependabot (1 HIGH mcp GHSA-qx49 + 5 medium),
       # impossíveis de corrigir sem trocar o semgrep (revertido em
-      # 08/12/2026). O sub-item "pipCommand not pinned by hash" do
-      # Scorecard fica documentado como limitação conhecida no THREAT-MODEL.
+      # 08/12/2026). RESOLVIDO em 08/12/2026 sem requirements: o fallback
+      # `pip install` foi removido — só `pipx install semgrep==1.188.0`
+      # (o `pipx` é pré-instalado no ubuntu-latest e o Scorecard não
+      # sinaliza o comando `pipx`). O alerta PinnedDependencies do
+      # Scorecard fechou após o rescan (ver THREAT-MODEL, A32).
       - name: Instalar Semgrep (versão fixada)
         run: pipx install semgrep==1.188.0
       - name: Semgrep — varredura SAST (ERROR bloqueia) + SARIF
