@@ -7,6 +7,11 @@ dist/
 src-tauri/target/
 src-tauri/core/target/
 src-tauri/gen/
+# Gerado pelo CI quando há certificado Windows (docs/ASSINATURA.md) — nunca versionar.
+src-tauri/tauri.windows-sign.json
+
+# venv do Semgrep no CI (gerado pelo workflow) — nunca versionar.
+.venv-semgrep/
 
 # Sistema
 .DS_Store

@@ -1,0 +1,8 @@
+# Toolchain Rust fixada (A22 — reprodutibilidade): o CI usava o canal
+# "stable" sem versão, então um build futuro poderia usar outro Rust e
+# mudar o comportamento do binário. A versão aqui é a vigente em 08/12/2026
+# (cargo 1.100.1) e é a mesma do CI e do ambiente de construção.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

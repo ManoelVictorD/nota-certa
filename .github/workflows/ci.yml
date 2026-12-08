@@ -193,8 +193,108 @@ jobs:
       - name: Instalar dependências (npm)
         run: npm ci
 
+      # Assinatura de código (docs/ASSINATURA.md): os dois passos abaixo só
+      # fazem alguma coisa quando os secrets de assinatura existem no repo.
+      # Sem eles, o build segue gerando os instaladores sem assinatura e
+      # registra isso no resumo do run — nada falha silenciosamente.
+      - name: Preparar assinatura (macOS)
+        if: runner.os == 'macOS'
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$APPLE_CERTIFICATE" ]; then
+            {
+              echo "### Assinatura (macOS)"
+              echo ""
+              echo "SEM ASSINATURA — secret APPLE_CERTIFICATE não configurado. Ver docs/ASSINATURA.md."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          {
+            echo "APPLE_SIGNING_IDENTITY=$APPLE_SIGNING_IDENTITY"
+            echo "APPLE_CERTIFICATE<<APPLE_CERT_EOF"
+            echo "$APPLE_CERTIFICATE"
+            echo "APPLE_CERT_EOF"
+            echo "APPLE_CERTIFICATE_PASSWORD=$APPLE_CERTIFICATE_PASSWORD"
+            echo "APPLE_ID=$APPLE_ID"
+            echo "APPLE_PASSWORD=$APPLE_PASSWORD"
+            echo "APPLE_TEAM_ID=$APPLE_TEAM_ID"
+            echo "ASSINATURA_MACOS=ativada"
+          } >> "$GITHUB_ENV"
+          {
+            echo "### Assinatura (macOS)"
+            echo ""
+            echo "Certificado configurado — o build vai assinar e notarizar (o Tauri importa o certificado e notariza sozinho quando essas variáveis existem)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Preparar assinatura (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrEmpty($env:WINDOWS_CERTIFICATE)) {
+            Add-Content $env:GITHUB_STEP_SUMMARY "### Assinatura (Windows)`n`nSEM ASSINATURA — secret WINDOWS_CERTIFICATE não configurado. Ver docs/ASSINATURA.md."
+            exit 0
+          }
+          $pfxPath = Join-Path $env:RUNNER_TEMP "nota-certa-sign.pfx"
+          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $pwd = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+          $cert = Import-PfxCertificate -FilePath $pfxPath -CertStoreLocation Cert:\CurrentUser\My -Password $pwd
+          Remove-Item $pfxPath -Force
+          $config = @{ bundle = @{ windows = @{ certificateThumbprint = $cert.Thumbprint; digestAlgorithm = "sha256"; timestampUrl = "http://timestamp.digicert.com" } } } | ConvertTo-Json -Depth 4 -Compress
+          $config | Out-File -FilePath "src-tauri/tauri.windows-sign.json" -Encoding utf8
+          Add-Content $env:GITHUB_ENV "ASSINATURA_WINDOWS=ativada"
+          Add-Content $env:GITHUB_STEP_SUMMARY "### Assinatura (Windows)`n`nCertificado importado (thumbprint $($cert.Thumbprint.Substring(0, 8))…). O build vai assinar com o signtool."
+
       - name: Build Tauri (instaladores .deb/.msi/.dmg)
-        run: npm run tauri -- build
+        shell: bash
+        run: |
+          if [ -f src-tauri/tauri.windows-sign.json ]; then
+            npm run tauri -- build --config src-tauri/tauri.windows-sign.json
+          else
+            npm run tauri -- build
+          fi
+
+      - name: Gerar SHA256SUMS dos instaladores
+        run: node scripts/hash-bundles.mjs
+
+      - name: Verificar assinatura dos instaladores
+        shell: bash
+        run: |
+          {
+            echo "### Assinatura dos instaladores"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            APP=$(ls -d src-tauri/target/release/bundle/macos/*.app 2>/dev/null | head -n 1)
+            if [ "${ASSINATURA_MACOS:-}" = "ativada" ] && [ -n "$APP" ]; then
+              codesign --verify --verbose=2 "$APP"
+              echo "- macOS .app: ASSINADO e verificado (codesign --verify OK)" >> "$GITHUB_STEP_SUMMARY"
+              spctl -a -t exec "$APP" 2>/dev/null && echo "- macOS Gatekeeper (spctl): APROVADO" >> "$GITHUB_STEP_SUMMARY" || echo "- macOS Gatekeeper (spctl): não confirmado (verificar manualmente)" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- macOS .app/.dmg: SEM ASSINATURA (secret APPLE_CERTIFICATE não configurado — ver docs/ASSINATURA.md)" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          elif [ "$RUNNER_OS" = "Windows" ]; then
+            SIGNTOOL=$(ls "/c/Program Files (x86)/Windows Kits/10/bin/"*/x64/signtool.exe 2>/dev/null | head -n 1)
+            if [ "${ASSINATURA_WINDOWS:-}" = "ativada" ] && [ -n "$SIGNTOOL" ]; then
+              for f in src-tauri/target/release/bundle/nsis/*.exe src-tauri/target/release/bundle/msi/*.msi; do
+                [ -f "$f" ] || continue
+                "$SIGNTOOL" verify /pa "$f"
+                echo "- Windows $(basename "$f"): ASSINADO e verificado (signtool verify /pa OK)" >> "$GITHUB_STEP_SUMMARY"
+              done
+            else
+              echo "- Windows .exe/.msi: SEM ASSINATURA (secret WINDOWS_CERTIFICATE não configurado — ver docs/ASSINATURA.md)" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else
+            echo "- Linux .deb/.rpm/.AppImage: sem assinatura de código do SO (não existe para Linux); integridade via SHA256SUMS.txt no artefato" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Upload dos instaladores
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -212,8 +312,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Instalar Semgrep
-        run: pipx install semgrep==1.188.0 || pip install --break-system-packages semgrep==1.188.0
+      - name: Setup Python 3.12
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+
+      # Instalação com hash pinning (baseline A17/A34): o Semgrep entra
+      # só nas versões exatas de .github/semgrep-requirements.txt, com os
+      # hashes SHA-256 conferidos — nada de `pipx install semgrep` sem hash.
+      - name: Instalar Semgrep (com hash pinning)
+        run: |
+          python -m venv .venv-semgrep
+          .venv-semgrep/bin/pip install --require-hashes -r .github/semgrep-requirements.txt
+          echo "$PWD/.venv-semgrep/bin" >> "$GITHUB_PATH"
       - name: Semgrep — varredura SAST (ERROR bloqueia) + SARIF
         run: semgrep scan --config auto --severity ERROR --error --sarif --output semgrep.sarif --exclude node_modules --exclude dist --exclude package-lock.json --exclude target --exclude coverage
       - name: Enviar SARIF ao code scanning
