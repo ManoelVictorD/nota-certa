@@ -20,7 +20,7 @@ proporcional a esse escopo.
 | Falha no parser (XXE, bypass de validação) | Corrigir o núcleo Rust com teste de regressão no teste adversário; publicar release com os instaladores corrigidos; avisar os usuários para não validar XML de origem desconhecida sem atualizar |
 | Tabela oficial desatualizada/errada | Corrigir `src/data/tabelas-ibs-cbs.json`, subir a versão, rodar `npm run tabelas:checar` + testes; publicar release com a tabela corrigida |
 | Dependência vulnerável (HIGH/CRITICAL) | Travar a versão no lockfile ou subir para a corrigida (`cargo audit` e `npm audit` bloqueiam o CI); se não houver fix, registrar exceção no THREAT-MODEL e monitorar o advisory |
-| Instalador adulterado fora do GitHub | Os instaladores só saem do CI do repositório oficial; avisar os usuários para baixar só de lá e conferir os hashes do release (os instaladores não são assinados — exceção D5 no THREAT-MODEL) |
+| Instalador adulterado fora do GitHub | Os instaladores só saem do CI do repositório oficial; avisar os usuários para baixar só de lá e conferir o `SHA256SUMS.txt` do artefato do CI (os instaladores não são assinados — exceção D5 no THREAT-MODEL; o pipeline de assinatura está preparado — ver docs/ASSINATURA.md) |
 | Relatório exportado com dado errado | O relatório é gerado localmente a partir dos XMLs do usuário — corrigir o validador e orientar a re-exportação; o app nunca modifica os XMLs originais |
 
 ## 3. Prazos
