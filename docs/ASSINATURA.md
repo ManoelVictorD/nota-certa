@@ -35,6 +35,14 @@ idêntico ao de hoje.
 
 ## O que falta do Manoel (nada disto pode ser feito pela Pôti)
 
+> **Regra do Manoel (2026-12-06): ele não compra nada pago.** Por isso o
+> caminho definitivo do projeto é o gratuito — instaladores gerados só
+> pelo CI do repositório oficial + `SHA256SUMS.txt` em cada artefato — e
+> a falta de certificado **não é pendência**: o projeto está completo
+> sem ele. Os passos pagos abaixo existem apenas documentados, para o
+> caso de ele um dia decidir diferente. Se isso acontecer, o pipeline
+> já está pronto — basta cadastrar os secrets e o próximo build assina.
+>
 > **Nenhuma senha é enviada à Pôti nem digitada por ela.** O Manoel cria
 > cada item na conta dele e cadastra os valores em
 > `Settings → Secrets and variables → Actions` do repositório

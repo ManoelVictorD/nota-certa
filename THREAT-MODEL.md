@@ -107,3 +107,4 @@ Vetores tentados (código em `src-tauri/core/tests/validator.rs`,
 ## 7. Plano de resposta a incidente (A26)
 
 Ver `docs/INCIDENT-RESPONSE.md`.
+
