@@ -4,7 +4,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
-  "description": "Validador offline de XML de NF-e/NFC-e — grupo IBS/CBS, CST e cClassTrib (NT 2025.002). Desktop (Tauri).",
+  "description": "Validador offline de XML de NF-e/NFC-e \u2014 grupo IBS/CBS, CST e cClassTrib (NT 2025.002). Desktop (Tauri).",
   "devDependencies": {
     "@eslint/js": "9.39.2",
     "@tauri-apps/cli": "2.13.0",
@@ -14,7 +14,7 @@
     "@types/node": "^26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "5.1.2",
+    "@vitejs/plugin-react": "6.3.1",
     "eslint": "9.39.1",
     "eslint-plugin-react-hooks": "7.1.1",
     "fast-check": "^4.11.0",
