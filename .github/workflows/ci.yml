@@ -42,10 +42,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
 
-      - name: Setup Node.js 24.22.3
+      - name: Setup Node.js 24.24.0
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.22.3
+          node-version: 24.24.0
           cache: npm
 
       - name: Setup Rust estável
@@ -111,10 +111,10 @@ jobs:
           # O Cargo.toml/Cargo.lock vivem em src-tauri/, não na raiz.
           working-directory: src-tauri
 
-      - name: Setup Node.js 24.22.3
+      - name: Setup Node.js 24.24.0
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.22.3
+          node-version: 24.24.0
 
       - name: npm audit (sem vulnerabilidades altas/críticas)
         run: npm audit --audit-level=high
@@ -182,10 +182,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
 
-      - name: Setup Node.js 24.22.3
+      - name: Setup Node.js 24.24.0
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.22.3
+          node-version: 24.24.0
           cache: npm
 
       - name: Setup Rust estável
@@ -363,10 +363,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Node.js 24.22.3
+      - name: Setup Node.js 24.24.0
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.22.3
+          node-version: 24.24.0
           cache: npm
 
       - name: Instalar dependências

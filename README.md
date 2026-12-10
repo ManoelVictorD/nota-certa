@@ -68,7 +68,7 @@ com `npm run tabelas:atualizar` (ver `scripts/update-tabelas.mjs`).
 
 ### Pré-requisitos
 
-- Node.js ≥ 24.22.3 e npm
+- Node.js ≥ 24.24.0 e npm
 - Rust estável (`rustup`)
 - Linux: `libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf` (o CI instala sozinho)
 
