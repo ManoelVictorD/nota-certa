@@ -11,4 +11,8 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 nota-certa-core = { path = ".." }
 
+[[bin]]
+name = "fuzz_target"
+path = "fuzz_targets/fuzz_target.rs"
+
 [workspace]
