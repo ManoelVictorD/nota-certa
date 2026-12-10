@@ -23,5 +23,8 @@ jobs:
         with:
           toolchain: nightly
       - run: cargo install cargo-fuzz
-      - run: cargo fuzz run fuzz_target -- -max_total_time=60
+      # O repo fixa o toolchain estável em rust-toolchain.toml (A22);
+      # o cargo-fuzz precisa do nightly (-Zsanitizer), então o `+nightly`
+      # sobrepõe o override de diretório do rustup.
+      - run: cargo +nightly fuzz run fuzz_target -- -max_total_time=60
         working-directory: src-tauri/core
