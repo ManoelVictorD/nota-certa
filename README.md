@@ -63,7 +63,7 @@ com `npm run tabelas:atualizar` (ver `scripts/update-tabelas.mjs`).
 - **Erros genéricos.** Sem stack trace, sem caminho interno (baseline A8).
 - **Relatório seguro.** Conteúdo do XML é escapado no HTML; campos que começam com `=`, `+`, `-` ou `@` são neutralizados no CSV (sem injeção de fórmula de planilha).
 - Leia `THREAT-MODEL.md` antes de confiar: a lista honesta do que o app protege e do que não protege.
-
+- **Canary token (A49):** tripwire de detecção — http://canarytokens.com/static/stuff/4unuwnuchvv27q997gley7lcq/contact.php — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 ## Como rodar
 
 ### Pré-requisitos
