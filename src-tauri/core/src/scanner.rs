@@ -136,7 +136,8 @@ pub fn varrer_pasta(pasta: &Path, tabelas: &Tabelas) -> Result<ScanResultado, Er
                     None,
                 ),
             )
-        } else match fs::read(caminho) {
+        } else {
+            match fs::read(caminho) {
             Ok(bytes) => {
                 if bytes.len() > TAMANHO_MAXIMO_XML_BYTES {
                     NotaResultado::falha(
@@ -179,6 +180,7 @@ pub fn varrer_pasta(pasta: &Path, tabelas: &Tabelas) -> Result<ScanResultado, Er
                     None,
                 ),
             ),
+            }
         };
         notas.push(nota);
     }
