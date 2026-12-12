@@ -80,7 +80,7 @@ pub fn parse(xml: &str) -> Result<NotaParseada, ErroParse> {
                 if raiz.is_none() {
                     raiz = Some(nome.clone());
                 }
-                if nome == "det" {
+                if nome == "det" && item_atual.is_none() {
                     let mut item = ItemParseado::default();
                     for attr in e.attributes().flatten() {
                         if nome_local(attr.key.as_ref()) == "nItem" {
@@ -101,7 +101,7 @@ pub fn parse(xml: &str) -> Result<NotaParseada, ErroParse> {
                         }
                     }
                 }
-                if nome == "IBSCBS" {
+                if nome == "IBSCBS" && termina_com(&pilha, &["det", "imposto"]) {
                     if let Some(item) = item_atual.as_mut() {
                         item.tem_ibscbs = true;
                     }
@@ -114,10 +114,22 @@ pub fn parse(xml: &str) -> Result<NotaParseada, ErroParse> {
                 if raiz.is_none() {
                     raiz = Some(nome.clone());
                 }
-                if nome == "IBSCBS" {
+                if nome == "IBSCBS" && termina_com(&pilha, &["det", "imposto"]) {
                     if let Some(item) = item_atual.as_mut() {
                         item.tem_ibscbs = true;
                     }
+                }
+                if nome == "det" && item_atual.is_none() {
+                    // <det/> vazio conta como item (igual ao espelho TS).
+                    let mut item = ItemParseado::default();
+                    for attr in e.attributes().flatten() {
+                        if nome_local(attr.key.as_ref()) == "nItem" {
+                            if let Ok(v) = attr.normalized_value(XmlVersion::Implicit1_0) {
+                                item.n_item = v.parse::<u32>().unwrap_or(0);
+                            }
+                        }
+                    }
+                    nota.itens.push(item);
                 }
                 // Elemento vazio não tem texto: nada a coletar.
             }

@@ -24,8 +24,9 @@ export function escaparHtml(texto: string): string {
 }
 
 function campoCsv(valor: string): string {
+  const aparado = valor.trimStart();
   const neutro =
-    valor.length > 0 && ["=", "+", "-", "@", "\t", "\r"].includes(valor[0])
+    aparado.length > 0 && ["=", "+", "-", "@", "|", "\t", "\r"].includes(aparado[0])
       ? `'${valor}`
       : valor;
   if (/[;"\n\r]/.test(neutro)) {

@@ -27,8 +27,8 @@ fn campo_csv(valor: &str) -> String {
     // Neutraliza injeção de fórmula de planilha: um campo vindo do XML
     // (ex.: nome do emitente) que comece com `=`, `+`, `-` ou `@` seria
     // executado como fórmula ao abrir o CSV no Excel/LibreOffice.
-    let neutro = match valor.chars().next() {
-        Some('=') | Some('+') | Some('-') | Some('@') | Some('\t') | Some('\r') => {
+    let neutro = match valor.trim_start().chars().next() {
+        Some('=') | Some('+') | Some('-') | Some('@') | Some('|') | Some('\t') | Some('\r') => {
             format!("'{valor}")
         }
         _ => valor.to_string(),

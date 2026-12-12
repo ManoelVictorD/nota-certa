@@ -126,7 +126,29 @@ fn validar_nota(nota: NotaParseada, arquivo: &str, tabelas: &Tabelas) -> NotaRes
     // CRT 3 (Regime Normal): obrigatório a partir de 03/08/2026 (UB12-10).
     // CRT 1/2/4 (Simples/MEI): obrigatório a partir de 04/01/2027.
     let crt = nota.crt.clone().unwrap_or_default();
-    let grupo_obrigatorio = crt == "3";
+    let crt_valido = matches!(crt.as_str(), "1" | "2" | "3" | "4");
+    // CRT inválido não rebaixa a obrigatoriedade: fail-closed (erro).
+    let grupo_obrigatorio = crt == "3" || (nota.crt.is_some() && !crt_valido);
+    if nota.crt.is_some() && !crt_valido {
+        issues_nota.push(Issue::erro(
+            "E_CRT_INVALIDO",
+            "emit/CRT",
+            format!(
+                "CRT \"{crt}\" inválido — os valores do leiaute são 1, 2, 3 ou 4. A obrigatoriedade do grupo IBSCBS foi tratada como erro."
+            ),
+            "Confira o CRT no cadastro do emitente (emit/CRT: 1, 2, 3 ou 4).",
+            None,
+        ));
+    }
+    if nota.itens.is_empty() {
+        issues_nota.push(Issue::erro(
+            "E_SEM_ITENS",
+            "infNFe",
+            "a nota não tem nenhum item (det) — documento sem itens não pode ser aprovado.",
+            "Confira se o XML está completo, com os itens da operação.",
+            None,
+        ));
+    }
     if nota.crt.is_none() {
         issues_nota.push(Issue::aviso(
             "A_CRT_AUSENTE",
@@ -347,10 +369,23 @@ fn validar_item(
                     ));
                 }
                 Some(vbc) => {
-                    let numero: Result<f64, _> = vbc.replace(',', ".").parse();
-                    match numero {
-                        Ok(v) if v >= 0.0 => {}
-                        _ => {
+                    // Formato decimal do leiaute: dígitos com até 2 casas.
+                    let formato_ok = {
+                        let (inteiro, fracao) = match vbc.split_once('.') {
+                            Some((i, f)) => (i, Some(f)),
+                            None => (vbc, None),
+                        };
+                        !inteiro.is_empty()
+                            && inteiro.chars().all(|c| c.is_ascii_digit())
+                            && fracao.map_or(true, |f| {
+                                !f.is_empty()
+                                    && f.len() <= 2
+                                    && f.chars().all(|c| c.is_ascii_digit())
+                            })
+                    };
+                    match formato_ok {
+                        true => {}
+                        false => {
                             issues.push(Issue::erro(
                                 "E_VBC_INVALIDO",
                                 campo_item(n, "vBC"),

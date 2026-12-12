@@ -47,12 +47,20 @@ fn coletar_xmls(raiz: &Path, raiz_canonica: &Path) -> Result<(Vec<PathBuf>, usiz
         if profundidade > MAX_PROFUNDIDADE {
             continue;
         }
-        let entradas = fs::read_dir(&pasta).map_err(|_| {
-            ErroVarredura::Leitura(
-                "não foi possível ler o conteúdo da pasta escolhida. Confira as permissões."
-                    .to_string(),
-            )
-        })?;
+        let entradas = match fs::read_dir(&pasta) {
+            Ok(e) => e,
+            Err(_) if profundidade == 0 => {
+                return Err(ErroVarredura::Leitura(
+                    "não foi possível ler o conteúdo da pasta escolhida. Confira as permissões."
+                        .to_string(),
+                ));
+            }
+            Err(_) => {
+                // Subpasta ilegível não aborta a varredura inteira.
+                ignorados += 1;
+                continue;
+            }
+        };
         for entrada in entradas.flatten() {
             let caminho = entrada.path();
             let tipo = match entrada.file_type() {
@@ -112,7 +120,23 @@ pub fn varrer_pasta(pasta: &Path, tabelas: &Tabelas) -> Result<ScanResultado, Er
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_else(|| "arquivo.xml".to_string());
-        let nota = match fs::read(caminho) {
+        // Tamanho conferido ANTES de ler (A20): arquivo gigante não vai
+        // para a memória para depois ser recusado.
+        let tamanho = fs::metadata(caminho).map(|m| m.len()).unwrap_or(0);
+        let nota = if tamanho > TAMANHO_MAXIMO_XML_BYTES as u64 {
+            NotaResultado::falha(
+                &nome,
+                crate::model::Issue::erro(
+                    "E_ARQUIVO_GRANDE",
+                    nome.clone(),
+                    format!(
+                        "o arquivo tem {tamanho} bytes, acima do limite de {TAMANHO_MAXIMO_XML_BYTES} bytes por XML."
+                    ),
+                    "Divida a pasta em lotes menores ou confira se o arquivo é mesmo um XML de NF-e.",
+                    None,
+                ),
+            )
+        } else match fs::read(caminho) {
             Ok(bytes) => {
                 if bytes.len() > TAMANHO_MAXIMO_XML_BYTES {
                     NotaResultado::falha(

@@ -119,17 +119,25 @@ function parseNota(xml: string): { nota?: NotaParseada; erro?: string; naoNfe?: 
     crt: emit ? textoFilho(emit, "CRT") : undefined,
     itens: [],
   };
+  const filhoDireto = (el: Element, nome: string): Element | undefined => {
+    for (let i = 0; i < el.children.length; i++) {
+      if (el.children[i].localName === nome) return el.children[i];
+    }
+    return undefined;
+  };
   for (const det of descendentes(doc, "det")) {
-    const imposto = primeiro(det, "imposto");
-    const ibscbs = imposto ? primeiro(imposto, "IBSCBS") : undefined;
-    const prod = primeiro(det, "prod");
+    // Caminho real do leiaute: det/imposto/IBSCBS (filhos diretos),
+    // igual ao núcleo Rust.
+    const imposto = filhoDireto(det, "imposto");
+    const ibscbs = imposto ? filhoDireto(imposto, "IBSCBS") : undefined;
+    const prod = filhoDireto(det, "prod");
     const item: ItemParseado = {
       n_item: Number.parseInt(det.getAttribute("nItem") ?? "0", 10) || 0,
       x_prod: prod ? textoFilho(prod, "xProd") : undefined,
       tem_ibscbs: ibscbs !== undefined,
-      cst: ibscbs ? textoFilho(ibscbs, "CST") : undefined,
-      cclass_trib: ibscbs ? textoFilho(ibscbs, "cClassTrib") : undefined,
-      vbc: ibscbs ? textoFilho(ibscbs, "vBC") : undefined,
+      cst: ibscbs ? textoDe(filhoDireto(ibscbs, "CST")) : undefined,
+      cclass_trib: ibscbs ? textoDe(filhoDireto(ibscbs, "cClassTrib")) : undefined,
+      vbc: ibscbs ? textoDe(filhoDireto(ibscbs, "vBC")) : undefined,
     };
     nota.itens.push(item);
   }
@@ -279,8 +287,7 @@ function validarItem(
         ),
       );
     } else {
-      const numero = Number(item.vbc.replace(",", "."));
-      if (Number.isNaN(numero) || numero < 0) {
+      if (!/^\d+(\.\d{1,2})?$/.test(item.vbc)) {
         issues.push(
           erro(
             "E_VBC_INVALIDO",
@@ -360,7 +367,29 @@ export function validarXml(
   }
 
   const crt = nota.crt ?? "";
-  const grupoObrigatorio = crt === "3";
+  const crtValido = ["1", "2", "3", "4"].includes(crt);
+  // CRT inválido não rebaixa a obrigatoriedade: fail-closed (erro).
+  const grupoObrigatorio = crt === "3" || (nota.crt !== undefined && !crtValido);
+  if (nota.crt !== undefined && !crtValido) {
+    issuesNota.push(
+      erro(
+        "E_CRT_INVALIDO",
+        "emit/CRT",
+        `CRT "${crt}" inválido — os valores do leiaute são 1, 2, 3 ou 4. A obrigatoriedade do grupo IBSCBS foi tratada como erro.`,
+        "Confira o CRT no cadastro do emitente (emit/CRT: 1, 2, 3 ou 4).",
+      ),
+    );
+  }
+  if (nota.itens.length === 0) {
+    issuesNota.push(
+      erro(
+        "E_SEM_ITENS",
+        "infNFe",
+        "a nota não tem nenhum item (det) — documento sem itens não pode ser aprovado.",
+        "Confira se o XML está completo, com os itens da operação.",
+      ),
+    );
+  }
   if (nota.crt === undefined) {
     issuesNota.push(
       aviso(

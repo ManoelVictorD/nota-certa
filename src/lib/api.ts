@@ -13,7 +13,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { paraCsv, paraHtml } from "./report";
 import { TABELAS } from "./tabelas";
 import { agregarResumo, type InfoTabelas, type NotaResultado, type ScanResultado } from "./types";
-import { validarXml } from "./validator";
+import { TAMANHO_MAXIMO_XML_BYTES, validarXml } from "./validator";
 
 export const MAX_ARQUIVOS_POR_VARREDURA = 500;
 
@@ -77,6 +77,13 @@ const apiTauri: NotaApi = {
     }
     const notas: NotaResultado[] = [];
     for (const file of xmls) {
+      // Tamanho antes de ler (A20): arquivo gigante não vai para a memória.
+      if (file.size > TAMANHO_MAXIMO_XML_BYTES) {
+        notas.push(
+          validarXml("x".repeat(TAMANHO_MAXIMO_XML_BYTES + 1), nomeSeguro(file), TABELAS),
+        );
+        continue;
+      }
       const texto = await file.text();
       notas.push(await this.validarXmlTexto(texto, nomeSeguro(file)));
     }
@@ -129,6 +136,12 @@ const apiDemo: NotaApi = {
     }
     const notas: NotaResultado[] = [];
     for (const file of xmls) {
+      if (file.size > TAMANHO_MAXIMO_XML_BYTES) {
+        notas.push(
+          validarXml("x".repeat(TAMANHO_MAXIMO_XML_BYTES + 1), nomeSeguro(file), TABELAS),
+        );
+        continue;
+      }
       const texto = await file.text();
       notas.push(validarXml(texto, nomeSeguro(file), TABELAS));
     }
