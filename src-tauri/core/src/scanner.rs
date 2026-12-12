@@ -138,48 +138,48 @@ pub fn varrer_pasta(pasta: &Path, tabelas: &Tabelas) -> Result<ScanResultado, Er
             )
         } else {
             match fs::read(caminho) {
-            Ok(bytes) => {
-                if bytes.len() > TAMANHO_MAXIMO_XML_BYTES {
-                    NotaResultado::falha(
-                        &nome,
-                        crate::model::Issue::erro(
-                            "E_ARQUIVO_GRANDE",
-                            nome.clone(),
-                            format!(
-                                "o arquivo tem {} bytes, acima do limite de {} bytes por XML.",
-                                bytes.len(),
-                                TAMANHO_MAXIMO_XML_BYTES
-                            ),
-                            "Divida a pasta em lotes menores ou confira se o arquivo é mesmo um XML de NF-e.",
-                            None,
-                        ),
-                    )
-                } else {
-                    match String::from_utf8(bytes) {
-                        Ok(xml) => validator::validar_xml(&xml, &nome, tabelas),
-                        Err(_) => NotaResultado::falha(
+                Ok(bytes) => {
+                    if bytes.len() > TAMANHO_MAXIMO_XML_BYTES {
+                        NotaResultado::falha(
                             &nome,
                             crate::model::Issue::erro(
-                                "E_XML_MALFORMADO",
+                                "E_ARQUIVO_GRANDE",
                                 nome.clone(),
-                                "o arquivo não está em UTF-8 válido.",
-                                "Gere o XML novamente no emissor.",
+                                format!(
+                                    "o arquivo tem {} bytes, acima do limite de {} bytes por XML.",
+                                    bytes.len(),
+                                    TAMANHO_MAXIMO_XML_BYTES
+                                ),
+                                "Divida a pasta em lotes menores ou confira se o arquivo é mesmo um XML de NF-e.",
                                 None,
                             ),
-                        ),
+                        )
+                    } else {
+                        match String::from_utf8(bytes) {
+                            Ok(xml) => validator::validar_xml(&xml, &nome, tabelas),
+                            Err(_) => NotaResultado::falha(
+                                &nome,
+                                crate::model::Issue::erro(
+                                    "E_XML_MALFORMADO",
+                                    nome.clone(),
+                                    "o arquivo não está em UTF-8 válido.",
+                                    "Gere o XML novamente no emissor.",
+                                    None,
+                                ),
+                            ),
+                        }
                     }
                 }
-            }
-            Err(_) => NotaResultado::falha(
-                &nome,
-                crate::model::Issue::erro(
-                    "E_XML_MALFORMADO",
-                    nome.clone(),
-                    "não foi possível ler o arquivo.",
-                    "Confira as permissões do arquivo e tente novamente.",
-                    None,
+                Err(_) => NotaResultado::falha(
+                    &nome,
+                    crate::model::Issue::erro(
+                        "E_XML_MALFORMADO",
+                        nome.clone(),
+                        "não foi possível ler o arquivo.",
+                        "Confira as permissões do arquivo e tente novamente.",
+                        None,
+                    ),
                 ),
-            ),
             }
         };
         notas.push(nota);
