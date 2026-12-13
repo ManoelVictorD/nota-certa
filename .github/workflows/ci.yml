@@ -26,6 +26,7 @@ jobs:
   test:
     name: Testes + lint (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     strategy:
       fail-fast: false
       matrix:
@@ -92,6 +93,7 @@ jobs:
   audit:
     name: Auditoria de dependências
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       checks: write
     steps:
@@ -122,6 +124,7 @@ jobs:
   gitleaks:
     name: Gitleaks (histórico completo)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -159,6 +162,7 @@ jobs:
   trivy:
     name: Trivy (arquivos + lockfiles)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -177,6 +181,7 @@ jobs:
     name: Build Tauri + instaladores (${{ matrix.os }})
     needs: test
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     strategy:
       fail-fast: false
       matrix:
@@ -324,6 +329,7 @@ jobs:
   semgrep:
     name: Semgrep (SAST)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       security-events: write
     steps:
@@ -352,6 +358,7 @@ jobs:
   dependency-review:
     name: Dependency review (PRs)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -365,6 +372,7 @@ jobs:
   sbom:
     name: SBOM (CycloneDX)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
       actions: read
@@ -395,6 +403,7 @@ jobs:
   lockfile:
     name: Verificar actions.lock
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
     steps:
@@ -414,6 +423,7 @@ jobs:
   zizmor:
     name: Zizmor (auditoria dos workflows)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
     steps:
