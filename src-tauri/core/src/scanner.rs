@@ -12,13 +12,18 @@
 use crate::model::{NotaResultado, Resumo, ScanResultado};
 use crate::tables::Tabelas;
 use crate::validator::{self, TAMANHO_MAXIMO_XML_BYTES};
+use std::collections::HashSet;
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 
 /// Limite de arquivos XML por varredura.
 pub const MAX_ARQUIVOS: usize = 500;
 /// Profundidade máxima de subpastas.
 pub const MAX_PROFUNDIDADE: usize = 8;
+/// Teto total de entradas visitadas (arquivos+pastas+links): ciclo de
+/// symlink ou pasta gigante não multiplica a pilha sem limite (14/12).
+pub const MAX_ENTRADAS: usize = 20_000;
 
 #[derive(Debug)]
 pub enum ErroVarredura {
@@ -37,10 +42,15 @@ impl std::fmt::Display for ErroVarredura {
 impl std::error::Error for ErroVarredura {}
 
 /// Coleta os XMLs de uma pasta (recursivo), respeitando os limites.
+/// Só arquivo REGULAR entra (FIFO/dispositivo/socket são ignorados —
+/// ler FIFO travaria a varredura, 14/12); diretório canônico já
+/// visitado não é revisitado (ciclo de symlink); teto total de entradas.
 fn coletar_xmls(raiz: &Path, raiz_canonica: &Path) -> Result<(Vec<PathBuf>, usize), ErroVarredura> {
     let mut arquivos: Vec<PathBuf> = Vec::new();
     let mut ignorados = 0usize;
-    // Pilha de (pasta, profundidade).
+    let mut visitadas = 0usize;
+    let mut dirs_visitados: HashSet<PathBuf> = HashSet::new();
+    dirs_visitados.insert(raiz_canonica.to_path_buf());
     let mut pilha: Vec<(PathBuf, usize)> = vec![(raiz.to_path_buf(), 0)];
 
     while let Some((pasta, profundidade)) = pilha.pop() {
@@ -56,28 +66,48 @@ fn coletar_xmls(raiz: &Path, raiz_canonica: &Path) -> Result<(Vec<PathBuf>, usiz
                 ));
             }
             Err(_) => {
-                // Subpasta ilegível não aborta a varredura inteira.
                 ignorados += 1;
                 continue;
             }
         };
         for entrada in entradas.flatten() {
+            visitadas += 1;
+            if visitadas > MAX_ENTRADAS {
+                return Err(ErroVarredura::Leitura(format!(
+                    "a pasta tem entradas demais (acima de {MAX_ENTRADAS}) — divida em lotes menores."
+                )));
+            }
             let caminho = entrada.path();
             let tipo = match entrada.file_type() {
                 Ok(t) => t,
                 Err(_) => continue,
             };
-            // Link simbólico: só segue se o destino canônico ficar dentro da raiz.
-            if tipo.is_symlink() {
-                match fs::canonicalize(&caminho) {
-                    Ok(destino) if destino.starts_with(raiz_canonica) => {}
-                    _ => continue,
+            // Destino real (segue symlink uma vez, via canonicalize) e
+            // tipo do DESTINO: FIFO/dispositivo nunca entra.
+            let destino = match fs::canonicalize(&caminho) {
+                Ok(d) if d.starts_with(raiz_canonica) => d,
+                _ => {
+                    ignorados += 1;
+                    continue;
                 }
-            }
-            if tipo.is_dir() || (tipo.is_symlink() && caminho.is_dir()) {
-                pilha.push((caminho, profundidade + 1));
+            };
+            let meta = match fs::metadata(&destino) {
+                Ok(m) => m,
+                Err(_) => continue,
+            };
+            if meta.is_dir() {
+                if dirs_visitados.insert(destino.clone()) {
+                    pilha.push((destino, profundidade + 1));
+                } else {
+                    ignorados += 1; // ciclo/atalho para pasta já varrida
+                }
                 continue;
             }
+            if !meta.is_file() {
+                ignorados += 1; // FIFO, dispositivo, socket: nunca ler
+                continue;
+            }
+            let _ = tipo;
             let eh_xml = caminho
                 .extension()
                 .map(|e| e.eq_ignore_ascii_case("xml"))
@@ -86,7 +116,7 @@ fn coletar_xmls(raiz: &Path, raiz_canonica: &Path) -> Result<(Vec<PathBuf>, usiz
                 ignorados += 1;
                 continue;
             }
-            arquivos.push(caminho);
+            arquivos.push(destino);
             if arquivos.len() > MAX_ARQUIVOS {
                 return Err(ErroVarredura::Leitura(format!(
                     "a pasta tem mais de {MAX_ARQUIVOS} arquivos XML — divida em lotes menores."
@@ -96,7 +126,36 @@ fn coletar_xmls(raiz: &Path, raiz_canonica: &Path) -> Result<(Vec<PathBuf>, usiz
     }
 
     arquivos.sort();
+    arquivos.dedup();
     Ok((arquivos, ignorados))
+}
+
+/// Lê um arquivo regular com teto, sem bloquear em arquivo especial:
+/// abre com O_NONBLOCK no Unix e confere is_file no descritor aberto
+/// (troca entre coleta e leitura não trava nem lê FIFO — 14/12).
+fn ler_limitado(caminho: &Path, teto: usize) -> std::io::Result<Vec<u8>> {
+    let mut opcoes = fs::OpenOptions::new();
+    opcoes.read(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        #[cfg(target_os = "macos")]
+        const O_NONBLOCK: i32 = 0x0004;
+        #[cfg(not(target_os = "macos"))]
+        const O_NONBLOCK: i32 = 0o4000;
+        opcoes.custom_flags(O_NONBLOCK);
+    }
+    let arquivo = opcoes.open(caminho)?;
+    let meta = arquivo.metadata()?;
+    if !meta.is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "não é arquivo regular",
+        ));
+    }
+    let mut bytes = Vec::new();
+    arquivo.take(teto as u64 + 1).read_to_end(&mut bytes)?;
+    Ok(bytes)
 }
 
 /// Varre uma pasta e valida todos os XMLs encontrados.
@@ -137,7 +196,7 @@ pub fn varrer_pasta(pasta: &Path, tabelas: &Tabelas) -> Result<ScanResultado, Er
                 ),
             )
         } else {
-            match fs::read(caminho) {
+            match ler_limitado(caminho, TAMANHO_MAXIMO_XML_BYTES) {
                 Ok(bytes) => {
                     if bytes.len() > TAMANHO_MAXIMO_XML_BYTES {
                         NotaResultado::falha(

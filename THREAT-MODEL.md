@@ -116,65 +116,49 @@ Ver `docs/INCIDENT-RESPONSE.md`.
 - **Gatilho de revisita:** se o alerta não chegar num teste de disparo, revisar o token no canarytokens.org.
 - **NUNCA plantar canary do tipo credencial** (chave falsa): ela tripularia o A1 (Gitleaks) e enfraqueceria a detecção de segredos reais.
 
-## Cobertura por catálogo de ameaças (A57–A64) — 13/12/2026
+## Cobertura por catálogo de ameaças (A57–A64) — reescrita 14/12/2026
 
-Fechamento da auditoria integral: cobertura declarada **por catálogo e por
-superfície**, nunca absoluta. Catálogos: OWASP Top10 2025/ASVS 5/API 2023/
-LLM+Agentic 2026/MCP, MITRE ATT&CK/ATLAS, CWE Top25 2025, NIST CSF2/SSDF/
-AI RMF, CIS v8.1, CISA KEV, STRIDE/LINDDUN, SLSA v1.2, LGPD/ANPD.
-Superfície deste repo: desktop.
-Nível ASVS (A58): L1 aplicável (estático/sem login). Achado mapeia ASVS+OWASP+CWE.
-Evidência automatizada presente: Gitleaks+TruffleHog `--results=verified,unknown` (action injeta `--fail`; repetir a flag quebra o CLI — provado em log 13/12); SBOM CycloneDX em CI; fuzz em CI.
-KEV∩inventário (A60): catálogo CISA KEV 2026.12.11 (11/12/2026) × alertas
-Dependabot abertos = **0 matches** em 13/12/2026 (alertas abertos: 0).
-SLSA (A61): sem release pública binária: N/A registrado (A61); SBOM em CI cobre o inventário. LLM/agente (A59): sem LLM/agente/MCP neste repo: linhas 14–17/36–37 N/A por superfície (A59).
-Humano (A63): callback em número conhecido + dupla aprovação para mudança
-sensível; voz/vídeo/rosto não autenticam. Resposta (A64): plano em
-`INCIDENT-RESPONSE.md`; tabletop simulado registrado em 13/12/2026,
-próximo trimestral até 2027-03-13; restore drill onde houver dados
-persistentes (ver exceções/gatilhos neste documento, se houver).
-Toda vulnerabilidade, ainda que improvável, entra na matriz ou é N/A por
-superfície inexistente — probabilidade baixa nunca exclui ameaça.
+Superfície real: desktop Tauri offline (Win/macOS/Linux) + demo web, validando XML NF-e/NFC-e não confiável de pasta local. Cada linha aplicável nomeia prevenção/detecção/teste/evidência deste repo; N/A só onde a superfície não existe (nunca por improbabilidade). Cobertura declarada por catálogo/superfície, não absoluta. ASVS/KEV/SLSA: scans e pinagens citados nas linhas 3/19/21; resposta a incidente em `docs/INCIDENT-RESPONSE.md` quando presente no repo.
 
-| # | Ameaça (catálogo) | Aplicação | Prevenção/detecção/teste/evidência ou motivo do N/A |
+| # | Ameaça | Aplicável? | Prevenção / detecção / teste / evidência nomeados |
 |---|---|---|---|
-| 1 | Broken Access Control/IDOR/BOLA | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 2 | Misconfiguration/headers/CSP | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 3 | Supply chain/pacote malicioso | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 4 | Injection | N/A | superfície inexistente neste repo (backend/ia/mcp) — nunca por improbabilidade |
-| 5 | XSS | N/A | superfície inexistente neste repo (web) — nunca por improbabilidade |
-| 6 | SSRF | N/A | superfície inexistente neste repo (backend/mcp) — nunca por improbabilidade |
-| 7 | Auth quebrada/credential stuffing | N/A | superfície inexistente neste repo (auth) — nunca por improbabilidade |
-| 8 | Phishing/deepfake IA (humano) | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 9 | Segredo vazado | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 10 | Crypto fraca/JWT | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 11 | Desserialização/upload/path traversal | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 12 | XXE/zip-slip | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 13 | Rate limit/custo/DoS | N/A | superfície inexistente neste repo (backend/ia/mcp) — nunca por improbabilidade |
-| 14 | Prompt injection | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 15 | Excessive agency/tool misuse MCP | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 16 | Tool poisoning/memória/RAG | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 17 | Vazamento prompt/PII em LLM | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 18 | Modelo ML malicioso/pickle | N/A | superfície inexistente neste repo (ia/ml) — nunca por improbabilidade |
-| 19 | CI/CD poisoning/PPE | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 20 | Conta bot/GitHub roubada | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 21 | KEV sem patch | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 22 | Container/K8s privilegiado | N/A | superfície inexistente neste repo (docker/k8s) — nunca por improbabilidade |
-| 23 | Cloud IAM/rede exposta | N/A | superfície inexistente neste repo (cloud/k8s) — nunca por improbabilidade |
-| 24 | IoT credencial/OTA/debug | N/A | superfície inexistente neste repo (iot) — nunca por improbabilidade |
-| 25 | Mobile storage/pinning | N/A | superfície inexistente neste repo (mobile) — nunca por improbabilidade |
-| 26 | Desktop auto-update/segredo binário | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 27 | Insider/offboarding | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 28 | Físico: tela/dispositivo | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 29 | Privacidade/LGPD/RIPD | N/A | superfície inexistente neste repo (auth/backend/dados) — nunca por improbabilidade |
-| 30 | Webhook replay/pagamento | N/A | superfície inexistente neste repo (pagamento) — nunca por improbabilidade |
-| 31 | Race/TOCTOU | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 32 | DNS takeover/email spoof | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 33 | Localhost/dev server exposto | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 34 | Extensão editor/navegador maliciosa | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 35 | Malware que chama LLM/agente atacante | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 36 | Data poisoning/backdoor | N/A | superfície inexistente neste repo (ia/ml) — nunca por improbabilidade |
-| 37 | Roubo de modelo/inferência | N/A | superfície inexistente neste repo (ia) — nunca por improbabilidade |
-| 38 | Backup/ransomware/restore | N/A | superfície inexistente neste repo (backend/dados) — nunca por improbabilidade |
-| 39 | Log forjado/ausente | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 40 | Licença/acessibilidade/performance | aplicável | controles da baseline + evidência em CI (ver acima) |
+| 1 | Broken Access Control/IDOR | sim | capabilities Tauri mínimas (`core:default`) em `src-tauri/capabilities/default.json`; comandos validam argumentos em `src-tauri/src/lib.rs` |
+| 2 | Misconfiguration | sim | CSP do webview em `tauri.conf.json`/`index.html`, app offline sem rede; residual `style-src 'unsafe-inline'` registrado |
+| 3 | Supply chain | sim | lockfile versionado, Dependabot, Socket/OSV e secret-scan em CI; evidência: `package-lock.json`, `.github/workflows/socket.yml` ; `src-tauri/Cargo.lock` e SBOM `sbom.cdx.json` |
+| 4 | Injection | sim | nenhum shell/SQL; XML tratado como dado, caminho só basename no relatório; testes adversários TS/Rust |
+| 5 | XSS | sim | webview + relatório HTML escapado em `src/lib/report.ts` e `core/src/report.rs`; CSV anti-fórmula nos dois espelhos |
+| 6 | SSRF | N/A | app offline sem chamada de saída/URL buscada |
+| 7 | Auth quebrada | N/A | sem conta/login/sessão |
+| 8 | Phishing/deepfake | N/A | sem credencial de usuário para phishar no app |
+| 9 | Segredo vazado | sim | Gitleaks/TruffleHog bloqueantes + canário nominal plantado (URL nunca acessada aqui); evidência: `.github/workflows/secret-scan.yml`, `.gitleaks.toml` |
+| 10 | Crypto fraca/JWT | N/A | sem JWT/criptografia própria; assinatura do instalador é a linha 26 |
+| 11 | Desserialização/upload/path | sim | scanner só arquivo regular, teto de entradas, dirs canônicos visitados, symlink só dentro da raiz (`core/src/scanner.rs`); teste FIFO/ciclo 14/12 |
+| 12 | XXE/zip-slip | sim | `<!ENTITY` recusado antes do parse nos dois validadores; quick-xml/DOMParser sem entidade externa; fixture `fixtures/xml-xxe.xml` |
+| 13 | Rate limit/DoS/custo | sim | tetos 500 arquivos/5 MB/8 níveis/20 mil entradas e parser com profundidade máxima; fuzz do parser em CI |
+| 14 | Prompt injection | N/A | sem LLM/prompt no produto |
+| 15 | Excessive agency/MCP | N/A | sem agente/tool MCP |
+| 16 | Tool poisoning/memória | N/A | sem tool/memória de agente |
+| 17 | Vazamento prompt/PII LLM | N/A | sem LLM recebendo dado |
+| 18 | Modelo ML malicioso | N/A | sem modelo ML/pickle |
+| 19 | CI/CD poisoning | sim | workflows com permissões mínimas, actions pinadas por SHA (`actions.lock`), sem `pull_request_target`; evidência: `.github/workflows/ci.yml` |
+| 20 | Conta bot roubada | sim | token de CI com escopo mínimo por job e PR para mudança; evidência: permissões por job em `.github/workflows/ci.yml` |
+| 21 | KEV sem patch | sim | Dependabot + audit no CI cruzam CVE conhecida; sem match aberto no HEAD auditado; evidência: workflows de CI/socket |
+| 22 | Container/K8s | N/A | sem container/K8s |
+| 23 | Cloud IAM/rede | N/A | sem cloud/IAM |
+| 24 | IoT | N/A | sem IoT/firmware |
+| 25 | Mobile | N/A | desktop Tauri, sem app mobile |
+| 26 | Desktop update/binário | sim | instaladores sem assinatura de código do SO: residual SmartScreen/Gatekeeper e plano em `docs/ASSINATURA.md`, SHA256SUMS no CI |
+| 27 | Insider/offboarding | N/A | sem segregação interna; uso local do contador/empresa |
+| 28 | Físico | N/A | dispositivo é do usuário; sem instalação física do produto |
+| 29 | Privacidade/LGPD | sim | NF-e contém dado pessoal: app offline, relatório só com nome do arquivo, nada sai da máquina; evidência `scanner.rs`/relatório |
+| 30 | Webhook replay | N/A | sem webhook/pagamento |
+| 31 | Race/TOCTOU | sim | leitura com O_NONBLOCK + is_file no descritor; residual TOCTOU/hardlink local registrado na auditoria |
+| 32 | DNS/domain takeover | N/A | sem domínio/e-mail servido |
+| 33 | Localhost/DNS rebinding | N/A | sem servidor localhost (webview Tauri; dev server é só desenvolvimento) |
+| 34 | Extensão maliciosa | N/A | sem extensão |
+| 35 | Malware chama LLM | N/A | sem runtime LLM |
+| 36 | Data poisoning | N/A | sem dataset/modelo |
+| 37 | Roubo de modelo | N/A | sem modelo servido |
+| 38 | Backup/ransomware | N/A | sem dado persistido próprio; XMLs e relatórios são do usuário |
+| 39 | Log forjado/ausente | sim | resultado por arquivo com códigos estáveis; sem telemetria/log remoto por desenho offline |
+| 40 | Licença/a11y/performance | sim | MIT; tabelas versionadas embarcadas; performance por tetos de varredura; a11y da UI é gap A65 declarado na matriz |

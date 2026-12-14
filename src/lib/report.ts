@@ -5,7 +5,6 @@
 // no HTML/CSV, e campos que começam com `=`, `+`, `-` ou `@` são
 // neutralizados para não virarem fórmula de planilha.
 
-import { TABELAS } from "./tabelas";
 import type { Issue, ScanResultado, StatusNota } from "./types";
 
 function statusTexto(status: StatusNota): string {
@@ -166,6 +165,3 @@ footer strong{color:var(--texto)}
 </html>`;
 }
 
-export function versaoTabelas(): string {
-  return TABELAS.versao;
-}

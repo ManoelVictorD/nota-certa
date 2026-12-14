@@ -37,6 +37,7 @@ interface NotaParseada {
   emitente?: string;
   crt?: string;
   itens: ItemParseado[];
+  duplicados: string[];
 }
 
 function erro(
@@ -68,29 +69,10 @@ function falha(arquivo: string, issue: Issue): NotaResultado {
   };
 }
 
-/** Elementos descendentes com um dado nome local (ignora namespace). */
-function descendentes(raiz: Element | Document, nome: string): Element[] {
-  const todos = raiz.getElementsByTagName("*");
-  const achados: Element[] = [];
-  for (let i = 0; i < todos.length; i++) {
-    if (todos[i].localName === nome) achados.push(todos[i]);
-  }
-  return achados;
-}
-
-function primeiro(raiz: Element | Document, nome: string): Element | undefined {
-  return descendentes(raiz, nome)[0];
-}
-
 function textoDe(el: Element | undefined): string | undefined {
   if (!el) return undefined;
   const t = (el.textContent ?? "").trim();
   return t === "" ? undefined : t;
-}
-
-/** Texto do primeiro descendente `nome` dentro de `el` (ou undefined). */
-function textoFilho(el: Element, nome: string): string | undefined {
-  return textoDe(primeiro(el, nome));
 }
 
 function parseNota(xml: string): { nota?: NotaParseada; erro?: string; naoNfe?: boolean } {
@@ -103,43 +85,54 @@ function parseNota(xml: string): { nota?: NotaParseada; erro?: string; naoNfe?: 
   if (!raiz || (raiz.localName !== "NFe" && raiz.localName !== "nfeProc")) {
     return {
       naoNfe: true,
-      erro: `o elemento raiz é <${raiz?.localName ?? "?" }>, não <NFe> nem <nfeProc> — este arquivo não é um XML de NF-e/NFC-e.`,
+      erro: `o elemento raiz é <${raiz?.localName ?? "?"}>, não <NFe> nem <nfeProc> — este arquivo não é um XML de NF-e/NFC-e.`,
     };
   }
-  const infNFe = primeiro(doc, "infNFe");
-  const ide = primeiro(doc, "ide");
-  const emit = primeiro(doc, "emit");
+  // Caminho ABSOLUTO (14/12, espelho do Rust): só filho direto conta;
+  // primeira ocorrência vence e duplicidade vira E_CAMPO_DUPLICADO.
+  const filhos = (el: Element | undefined, nome: string): Element[] => {
+    if (!el) return [];
+    const out: Element[] = [];
+    for (let i = 0; i < el.children.length; i++) {
+      if (el.children[i].localName === nome) out.push(el.children[i]);
+    }
+    return out;
+  };
+  const duplicados: string[] = [];
+  const registrar = (els: Element[], campo: string): Element | undefined => {
+    if (els.length > 1 && !duplicados.includes(campo)) duplicados.push(campo);
+    return els[0];
+  };
+  const nfe = raiz.localName === "NFe" ? raiz : registrar(filhos(raiz, "NFe"), "NFe");
+  const infNFe = registrar(filhos(nfe, "infNFe"), "infNFe");
+  const ide = registrar(filhos(infNFe, "ide"), "ide");
+  const emit = registrar(filhos(infNFe, "emit"), "emit");
+  const campo = (pai: Element | undefined, nome: string, rotulo: string) =>
+    textoDe(registrar(filhos(pai, nome), rotulo));
   const chaveBruta = infNFe?.getAttribute("Id") ?? undefined;
   const nota: NotaParseada = {
     chave: chaveBruta?.replace(/^NFe/, ""),
-    modelo: ide ? textoFilho(ide, "mod") : undefined,
-    numero: ide ? textoFilho(ide, "nNF") : undefined,
-    dh_emi: ide ? textoFilho(ide, "dhEmi") : undefined,
-    emitente: emit ? textoFilho(emit, "xNome") : undefined,
-    crt: emit ? textoFilho(emit, "CRT") : undefined,
+    modelo: campo(ide, "mod", "ide/mod"),
+    numero: campo(ide, "nNF", "ide/nNF"),
+    dh_emi: campo(ide, "dhEmi", "ide/dhEmi"),
+    emitente: campo(emit, "xNome", "emit/xNome"),
+    crt: campo(emit, "CRT", "emit/CRT"),
     itens: [],
+    duplicados,
   };
-  const filhoDireto = (el: Element, nome: string): Element | undefined => {
-    for (let i = 0; i < el.children.length; i++) {
-      if (el.children[i].localName === nome) return el.children[i];
-    }
-    return undefined;
-  };
-  for (const det of descendentes(doc, "det")) {
-    // Caminho real do leiaute: det/imposto/IBSCBS (filhos diretos),
-    // igual ao núcleo Rust.
-    const imposto = filhoDireto(det, "imposto");
-    const ibscbs = imposto ? filhoDireto(imposto, "IBSCBS") : undefined;
-    const prod = filhoDireto(det, "prod");
-    const item: ItemParseado = {
-      n_item: Number.parseInt(det.getAttribute("nItem") ?? "0", 10) || 0,
-      x_prod: prod ? textoFilho(prod, "xProd") : undefined,
+  for (const det of filhos(infNFe, "det")) {
+    const nItem = Number.parseInt(det.getAttribute("nItem") ?? "0", 10) || 0;
+    const imposto = registrar(filhos(det, "imposto"), `det[${nItem}]/imposto`);
+    const ibscbs = registrar(filhos(imposto, "IBSCBS"), `det[${nItem}]/imposto/IBSCBS`);
+    const prod = registrar(filhos(det, "prod"), `det[${nItem}]/prod`);
+    nota.itens.push({
+      n_item: nItem,
+      x_prod: campo(prod, "xProd", `det[${nItem}]/prod/xProd`),
       tem_ibscbs: ibscbs !== undefined,
-      cst: ibscbs ? textoDe(filhoDireto(ibscbs, "CST")) : undefined,
-      cclass_trib: ibscbs ? textoDe(filhoDireto(ibscbs, "cClassTrib")) : undefined,
-      vbc: ibscbs ? textoDe(filhoDireto(ibscbs, "vBC")) : undefined,
-    };
-    nota.itens.push(item);
+      cst: campo(ibscbs, "CST", `det[${nItem}]/imposto/IBSCBS/CST`),
+      cclass_trib: campo(ibscbs, "cClassTrib", `det[${nItem}]/imposto/IBSCBS/cClassTrib`),
+      vbc: campo(ibscbs, "vBC", `det[${nItem}]/imposto/IBSCBS/vBC`),
+    });
   }
   return { nota };
 }
@@ -353,6 +346,16 @@ export function validarXml(
   const nota = parsed.nota as NotaParseada;
 
   const issuesNota: Issue[] = [];
+  for (const campoDup of nota.duplicados) {
+    issuesNota.push(
+      erro(
+        "E_CAMPO_DUPLICADO",
+        campoDup,
+        `campo ${campoDup} repetido no XML — só a primeira ocorrência vale e a nota é reprovada.`,
+        "Remova o campo repetido e gere o XML novamente no emissor.",
+      ),
+    );
+  }
   if (nota.modelo !== "55" && nota.modelo !== "65") {
     issuesNota.push(
       erro(

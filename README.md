@@ -142,3 +142,6 @@ fictícia "Empresa Exemplo LTDA", CNPJ e chave fictícios) — nenhum dado real.
 ## Licença
 
 MIT — ver `LICENSE`.
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).

@@ -102,6 +102,17 @@ pub fn validar_xml(xml: &str, arquivo: &str, tabelas: &Tabelas) -> NotaResultado
 
 fn validar_nota(nota: NotaParseada, arquivo: &str, tabelas: &Tabelas) -> NotaResultado {
     let mut issues_nota: Vec<Issue> = Vec::new();
+    // Campo duplicado no caminho absoluto: erro (14/12) — a segunda
+    // ocorrência nunca sobrescreve a primeira.
+    for campo in &nota.duplicados {
+        issues_nota.push(Issue::erro(
+            "E_CAMPO_DUPLICADO",
+            campo.clone(),
+            format!("campo {campo} repetido no XML — só a primeira ocorrência vale e a nota é reprovada."),
+            "Remova o campo repetido e gere o XML novamente no emissor.",
+            None,
+        ));
+    }
 
     // Modelo: a v1 cobre NF-e (55) e NFC-e (65).
     match nota.modelo.as_deref() {

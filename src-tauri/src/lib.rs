@@ -68,9 +68,6 @@ fn validar_xml_texto(xml: String, arquivo: String) -> Result<NotaResultado, Stri
     if nome.is_empty() || nome.chars().count() > MAX_NOME_ARQUIVO_CHARS {
         return Err("nome de arquivo inválido.".to_string());
     }
-    if xml.len() > validator::TAMANHO_MAXIMO_XML_BYTES {
-        return Ok(validator::validar_xml(&xml, nome, Tabelas::embarcadas()));
-    }
     Ok(validator::validar_xml(&xml, nome, Tabelas::embarcadas()))
 }
 
