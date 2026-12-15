@@ -25,7 +25,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: nightly
-      - run: cargo install cargo-fuzz
+      - run: cargo install cargo-fuzz --version 0.13.2 --locked
       # O repo fixa o toolchain estável em rust-toolchain.toml (A22);
       # o cargo-fuzz precisa do nightly (-Zsanitizer), então o `+nightly`
       # sobrepõe o override de diretório do rustup.
