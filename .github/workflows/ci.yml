@@ -84,8 +84,13 @@ jobs:
       - name: Checar tipos (front-end)
         run: npx tsc -b --noEmit
 
-      - name: Testes front-end (Vitest)
-        run: npm test
+      - name: Testes front-end (Vitest + coverage ratchet)
+        run: npx vitest run --coverage
+
+      - name: Mutação dirigida + frescor (onda 3)
+        run: |
+          node scripts/mutation-check.mjs
+          node scripts/frescor-check.mjs
 
       - name: Build do front-end
         run: npm run build

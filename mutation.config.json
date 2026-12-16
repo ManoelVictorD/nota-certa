@@ -1,0 +1,29 @@
+{
+  "score_break": 100,
+  "mutantes": [
+    {
+      "nome": "tamanho-maximo-xml",
+      "arquivo": "src/lib/validator.ts",
+      "de": "export const TAMANHO_MAXIMO_XML_BYTES = 5_000_000;",
+      "para": "export const TAMANHO_MAXIMO_XML_BYTES = 500;",
+      "comando": [
+        "npx",
+        "vitest",
+        "run",
+        "tests/elevacao-onda3.test.ts"
+      ]
+    },
+    {
+      "nome": "max-itens-nota",
+      "arquivo": "src/lib/validator.ts",
+      "de": "export const MAX_ITENS_POR_NOTA = 990;",
+      "para": "export const MAX_ITENS_POR_NOTA = 1;",
+      "comando": [
+        "npx",
+        "vitest",
+        "run",
+        "tests/elevacao-onda3.test.ts"
+      ]
+    }
+  ]
+}

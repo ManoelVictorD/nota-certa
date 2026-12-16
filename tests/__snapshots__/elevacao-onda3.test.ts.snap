@@ -1,0 +1,10 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`elevação onda 3 > snapshot dos vereditos das fixtures 1`] = `
+{
+  "nfce-valida.xml": "Aprovada",
+  "nfe-sem-ibscbs.xml": "Reprovada",
+  "nfe-valida.xml": "Aprovada",
+  "xml-xxe.xml": "Reprovada",
+}
+`;

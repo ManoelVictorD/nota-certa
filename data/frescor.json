@@ -1,0 +1,6 @@
+{
+  "atualizado_em": "2026-12-16",
+  "validade_dias": 90,
+  "fonte": "Informe Técnico 2025.002 (Portal Nacional da NF-e); tabelas em src/data/tabelas-ibs-cbs.json conferidas em 2026-12-07, checagem npm run tabelas:checar no CI",
+  "natureza": "tabelas oficiais embarcadas (CST completo, cClassTrib subconjunto verificado)"
+}
