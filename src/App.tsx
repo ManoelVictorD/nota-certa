@@ -234,7 +234,13 @@ export default function App() {
               e.target.value = "";
             }}
           />
-          {erro ? <p className="erro-mensagem" role="alert">{erro}</p> : null}
+          {ocupado ? (
+            <p role="status" aria-live="polite">Carregando — validando os XMLs selecionados…</p>
+          ) : null}
+          {erro ? <p className="erro-mensagem" role="alert">{erro} Confira a seleção e tente de novo.</p> : null}
+          {!scan && !ocupado ? (
+            <p>Nenhuma nota validada ainda. Escolha uma pasta de XMLs ou abra um exemplo acima para começar.</p>
+          ) : null}
         </section>
 
         {scan ? (
