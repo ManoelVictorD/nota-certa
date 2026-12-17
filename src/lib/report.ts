@@ -7,6 +7,14 @@
 
 import type { Issue, ScanResultado, StatusNota } from "./types";
 
+/** dhEmi ISO (2026-12-07T10:00:00-03:00) vira data/hora pt-BR na tela e no relatório. */
+export function formatarEmissao(dhEmi: string | null | undefined): string {
+  if (!dhEmi) return "—";
+  const d = new Date(dhEmi);
+  if (Number.isNaN(d.getTime())) return dhEmi;
+  return d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
+}
+
 function statusTexto(status: StatusNota): string {
   if (status === "Aprovada") return "Aprovada";
   if (status === "ComAvisos") return "Com avisos";
@@ -92,7 +100,7 @@ export function paraHtml(scan: ScanResultado, versaoTabelas: string): string {
       ["Chave", nota.chave ?? "—"],
       ["Modelo", nota.modelo ?? "—"],
       ["Número", nota.numero ?? "—"],
-      ["Emissão", nota.dh_emi ?? "—"],
+      ["Emissão", formatarEmissao(nota.dh_emi)],
       ["Emitente", nota.emitente ?? "—"],
       ["CRT", nota.crt ?? "—"],
     ];

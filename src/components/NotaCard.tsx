@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Issue, NotaResultado } from "../lib/types";
+import { formatarEmissao } from "../lib/report";
 
 function rotuloStatus(status: NotaResultado["status"]): string {
   if (status === "Aprovada") return "Aprovada";
@@ -68,7 +69,7 @@ export default function NotaCard({ nota }: { nota: NotaResultado }) {
           <dl>
             <div><dt>Modelo</dt><dd>{nota.modelo ?? "—"}</dd></div>
             <div><dt>Número</dt><dd>{nota.numero ?? "—"}</dd></div>
-            <div><dt>Emissão</dt><dd>{nota.dh_emi ?? "—"}</dd></div>
+            <div><dt>Emissão</dt><dd>{formatarEmissao(nota.dh_emi)}</dd></div>
             <div><dt>Emitente</dt><dd>{nota.emitente ?? "—"}</dd></div>
             <div><dt>CRT</dt><dd>{nota.crt ?? "—"}</dd></div>
             <div><dt>Chave</dt><dd className="chave">{nota.chave ?? "—"}</dd></div>
