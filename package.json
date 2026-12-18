@@ -49,7 +49,9 @@
     "tauri": "tauri",
     "test": "vitest run",
     "typecheck": "tsc -b --noEmit",
-    "visual-check": "node scripts/visual-check.mjs"
+    "visual-check": "node scripts/visual-check.mjs",
+    "teclado-check": "node scripts/teclado-check.mjs",
+    "format-check": "node scripts/format-check.mjs"
   },
   "type": "module",
   "version": "1.0.0",

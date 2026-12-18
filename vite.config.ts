@@ -19,7 +19,7 @@ export default defineConfig({
       reporter: ["text-summary", "json-summary"],
       include: ["src/lib/**/*.ts"],
       exclude: ["src/lib/types.ts"],
-      thresholds: { lines: 65, statements: 66, functions: 58, branches: 64 },
+      thresholds: { lines: 70, statements: 70, functions: 65, branches: 70 } // ratchet ESP-14 (era 65/66/58/64),
     },
   },
 });

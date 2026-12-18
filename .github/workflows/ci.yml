@@ -16,6 +16,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # Permissões mínimas no nível do workflow: as escritas vivem nos jobs
 # que precisam delas (zizmor: excessive-permissions quando ficam no topo).
@@ -73,7 +76,7 @@ jobs:
         run: cargo test --manifest-path src-tauri/Cargo.toml
 
       - name: Instalar dependências (npm)
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Conferir tabelas oficiais embarcadas
         run: npm run tabelas:checar
@@ -219,7 +222,7 @@ jobs:
           workspaces: src-tauri
 
       - name: Instalar dependências (npm)
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       # Assinatura de código (docs/ASSINATURA.md): os dois passos abaixo só
       # fazem alguma coisa quando os secrets de assinatura existem no repo.
@@ -393,7 +396,7 @@ jobs:
           cache: npm
 
       - name: Instalar dependências
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Gerar SBOM (CycloneDX)
         run: npm sbom --sbom-format cyclonedx > sbom.cdx.json
@@ -459,7 +462,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24.24.0
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run build
       - name: Fonte determinística do screenshot (DejaVu, igual à baseline)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core
