@@ -123,3 +123,28 @@ describe("vetor 5: vBC hostil", () => {
     expect(ausente.itens[0].issues[0].codigo).toBe("A_VBC_AUSENTE");
   });
 });
+
+describe("regressao xss-through-dom e DOCTYPE (CodeQL 19/12/2026)", () => {
+  it("DOCTYPE com subconjunto interno sem ENTITY e recusado", () => {
+    const hostil = NFE_MINIMA.replace(
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE nfeProc [<!ELEMENT nfeProc ANY>]>',
+    );
+    expect(validarXml(hostil, "doctype-subset.xml").status).toBe("Reprovada");
+  });
+
+  it("DOCTYPE SYSTEM externo e recusado sem buscar nada", () => {
+    const hostil = NFE_MINIMA.replace(
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE nfeProc SYSTEM "https://exemplo.invalid/x.dtd">',
+    );
+    expect(validarXml(hostil, "doctype-system.xml").status).toBe("Reprovada");
+  });
+
+  it("conteudo do XML nunca vira DOM: sem DOMParser nem innerHTML no validador", () => {
+    const fonte = readFileSync(join(process.cwd(), "src/lib/validator.ts"), "utf-8");
+    expect(fonte).not.toContain("DOMParser");
+    expect(fonte).not.toContain("innerHTML");
+    expect(fonte).toContain("analisarXml");
+  });
+});

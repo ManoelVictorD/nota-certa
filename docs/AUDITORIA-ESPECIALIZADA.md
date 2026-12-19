@@ -82,3 +82,22 @@ Correção das classes `wf-codeql-linguagens` da auditoria intermediária de 202
 AUD PASSA — Onda G5, 2026-12-19.
 
 Adendo Onda G5 (mesma passada): a primeira análise CodeQL JavaScript/TypeScript abriu o alerta #14 `js/xss-through-dom`. Corrigido sem supressão: o XML do usuário não é mais reinterpretado como DOM; parser XML estrito e inerte próprio (`analisarXml`), só entidades predefinidas/numéricas, DTD/ENTITY recusados, campos devolvidos como strings. AUD-06/AUD-09 PASSA nesta ocorrência.
+
+## Frente C da auditoria quintupla (19/12/2026): AUD-06 e AUD-09 refeitos
+
+HEAD base auditado: `045423fc90dca683aa66eb4534b60ea14b305319`. Metodo
+desta passada: leitura do validador inteiro, grep de superficies perigosas
+em `src/` (DOMParser, innerHTML, dangerouslySetInnerHTML e fetch: zero
+ocorrencias), conferencia dos testes adversarios e de propriedade e
+tentativa de refutacao dos vereditos anteriores. Achado real da
+re-auditoria: a correcao da Onda G5 recusava qualquer DOCTYPE e quebrava
+o comportamento contratado de aceitar DOCTYPE pelado sem entidade.
+Correcao aplicada na mesma passada: DOCTYPE so na forma pelada, antes da
+raiz, sem subconjunto interno e sem SYSTEM/PUBLIC; entidade, subconjunto
+e referencia externa reprovam fechado, com regressao nomeada em
+`tests/adversario.test.ts`.
+
+| Auditor | Veredito | Evidencia |
+|---|---|---|
+| AUD-06 Back-end/seguranca | PASSA | evidencia: contratos de validarXml com codigos de erro proprios, validacao local estrita com limite de 5 MB e de itens, injecao XXE e billion laughs recusadas por teste, SSRF sem superficie porque nao ha fetch em src, frescor das tabelas IBS/CBS conferido pelo script tabelas:checar e teste de regressao DOCTYPE verde na suite |
+| AUD-09 Cetico | PASSA | evidencia: re-auditoria do zero tentou refutar o PASSA anterior e achou a regressao do DOCTYPE pelado, corrigida e re-verificada com teste nomeado; grep sem DOMParser e sem innerHTML, suite adversaria e de propriedade relidas, nenhuma outra refutacao prosperou neste HEAD base |

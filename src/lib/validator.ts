@@ -118,9 +118,12 @@ function decodificarEntidades(bruto: string): string | null {
   return saida;
 }
 
-/** Parser XML estrito e inerte: sem DOM, sem DTD, sem entidade externa. */
+/** Parser XML estrito e inerte: sem DOM, sem DTD, sem entidade externa.
+ * DOCTYPE pelado (so o nome, sem subconjunto interno e sem SYSTEM/PUBLIC)
+ * e aceito e ignorado: nao ha nada para expandir nem buscar. Qualquer
+ * subconjunto, entidade ou referencia externa reprova fechado. */
 function analisarXml(xml: string): NoXml | null {
-  if (/<!DOCTYPE|<!ENTITY/i.test(xml)) return null;
+  if (/<!ENTITY/i.test(xml)) return null;
   let pos = 0;
   const pilha: NoXml[] = [];
   let raiz: NoXml | null = null;
@@ -167,6 +170,16 @@ function analisarXml(xml: string): NoXml | null {
       const fim = xml.indexOf("?>", abre + 2);
       if (fim === -1) return null;
       pos = fim + 2;
+      continue;
+    }
+    if (xml.startsWith("<!DOCTYPE", abre)) {
+      // So antes da raiz e so na forma pelada <!DOCTYPE nome>.
+      if (raiz !== null || pilha.length !== 0) return null;
+      const fechaDoctype = xml.indexOf(">", abre);
+      if (fechaDoctype === -1) return null;
+      const declaracao = xml.slice(abre, fechaDoctype + 1);
+      if (!/^<!DOCTYPE\s+[^\s[\]]+\s*>$/i.test(declaracao)) return null;
+      pos = fechaDoctype + 1;
       continue;
     }
     if (xml.startsWith("<!", abre)) return null;
