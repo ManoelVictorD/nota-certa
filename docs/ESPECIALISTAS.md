@@ -44,3 +44,15 @@ seria NÃO PASSA do próprio especialista.
 - N/A por superfície inexistente nomeada: authelia: offline sem login; turf/tradingview: sem mapa/série; kyverno: sem K8s; RAG: regra é tabela oficial, não IA.
 - Watchlist sem licença (edge-ai-for-beginners, Qwen-SVG) NÃO é referência aprovada e não foi usada.
 - Testes antecipatórios inseridos: golden (exemplos válido/com erro), combinatorial (mutação de CST sempre gera achado) (suíte do repo).
+
+## Onda G5 — classes novas (2026-12-19)
+
+Correção das classes `wf-codeql-linguagens` da auditoria intermediária de 2026-12-19: CodeQL em matriz com todas as linguagens presentes (`javascript-typescript`, `rust`), `queries: security-extended` e `category: "/language:${{ matrix.language }}"` por linguagem, para nenhuma linguagem com código ficar sem SAST e nenhum alerta ficar sem fechamento por falta de análise. Scripts `format-check`/`lint-real` sem TOCTOU onde presentes: travessia por `Dirent`, symlink não seguido e leitura pelo descritor (`openSync` + `readFileSync(fd)`), sem `statSync` antes de ler (CodeQL `js/file-system-race`).
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-06 Back-end/segurança | PASSA | Matriz CodeQL cobre `javascript-typescript`, `rust` com security-extended e categoria própria; race de sistema de arquivos removida sem supressão |
+| AUD-08 Arsenal aplicado | PASSA | Regras incorporadas: toda linguagem presente entra na matriz CodeQL; workflow desativado é falha a corrigir na mesma passada, nunca estado aceito |
+| AUD-09 Cético | PASSA | Diff conferido arquivo a arquivo contra o HEAD sincronizado; nenhum gate enfraquecido; CI@HEAD e alertas relidos ao vivo após o push |
+
+AUD PASSA — Onda G5, 2026-12-19.
