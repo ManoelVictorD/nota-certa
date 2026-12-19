@@ -19,7 +19,7 @@ export default defineConfig({
       reporter: ["text-summary", "json-summary"],
       include: ["src/lib/**/*.ts"],
       exclude: ["src/lib/types.ts"],
-      thresholds: { lines: 70, statements: 70, functions: 65, branches: 67 } // ratchet ESP-14 medido 19/12: branches 67,79 (era 64; meta 70),
+      thresholds: { lines: 70, statements: 70, functions: 65, branches: 69 } // ratchet H2 19/12: branches 69,92 medido (tests/api.test.ts; meta 70),
     },
   },
 });

@@ -101,3 +101,19 @@ e referencia externa reprovam fechado, com regressao nomeada em
 |---|---|---|
 | AUD-06 Back-end/seguranca | PASSA | evidencia: contratos de validarXml com codigos de erro proprios, validacao local estrita com limite de 5 MB e de itens, injecao XXE e billion laughs recusadas por teste, SSRF sem superficie porque nao ha fetch em src, frescor das tabelas IBS/CBS conferido pelo script tabelas:checar e teste de regressao DOCTYPE verde na suite |
 | AUD-09 Cetico | PASSA | evidencia: re-auditoria do zero tentou refutar o PASSA anterior e achou a regressao do DOCTYPE pelado, corrigida e re-verificada com teste nomeado; grep sem DOMParser e sem innerHTML, suite adversaria e de propriedade relidas, nenhuma outra refutacao prosperou neste HEAD base |
+
+## Onda H2 — fechamento auditoria 2026-12-19
+
+Causa do CI vermelho no HEAD `1ca1fdd`: ratchet de cobertura reprovou
+branches em 66,91% (limiar 67%) nos 3 sistemas. Correcao sem baixar
+limiar: `tests/api.test.ts` cobre a camada `src/lib/api.ts` (runtime
+Tauri/demo, lote vazio, ordenacao por nome seguro, teto de varredura,
+arquivo gigante e download HTML/CSV); medido local 69,92% de branches
+e limiar elevado para 69 (meta 70 registrada na config).
+
+| Auditor | Veredito | Evidencia |
+|---|---|---|
+| AUD-06 Back-end/seguranca | PASSA | Nome seguro sem caminho e teto de tamanho/lote afirmados por teste |
+| AUD-09 Cetico | PASSA | Cobertura medida antes/depois (66,91% -> 69,92%); nenhum gate enfraquecido |
+
+AUD PASSA — Onda H2, 2026-12-19.
