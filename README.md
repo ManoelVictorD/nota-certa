@@ -17,6 +17,10 @@ contador) ou CSV (para planilha).
 > do cadastro do emitente. Em caso de dúvida sobre o enquadramento
 > tributário, **confirme com o seu contador**.
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual/baselines/desktop-1440.png)
+
 ## A dor (validada — 6 perguntas)
 
 1. **Quem paga:** contador, emissor de NF-e, dono de comércio/empresa que emite nota fiscal.
