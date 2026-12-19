@@ -5,9 +5,11 @@
 // mesmo XML. No modo desktop, quem valida é o Rust — este arquivo só existe
 // para testar a interface sem compilar o app.
 //
-// Segurança: o DOMParser do navegador não resolve entidades externas nem
-// expande DTD; ainda assim, qualquer XML com `<!ENTITY` é recusado antes do
-// parse (XXE / billion laughs), exatamente como no Rust.
+// Segurança (Onda G5, 2026-12-19, CodeQL #14 js/xss-through-dom): o XML do
+// usuário NÃO é reinterpretado como DOM. Parser XML estrito e inerte
+// próprio (analisarXml): tokeniza tags/atributos/texto, valida fechamento,
+// só entidades predefinidas/numéricas, DTD/ENTITY recusados (XXE / billion
+// laughs) e devolve campos como strings — nunca HTML.
 
 import { buscarCClassTrib, buscarCst, TABELAS, type Tabelas } from "./tabelas";
 import type {
@@ -69,19 +71,157 @@ function falha(arquivo: string, issue: Issue): NotaResultado {
   };
 }
 
-function textoDe(el: Element | undefined): string | undefined {
+
+interface NoXml {
+  localName: string;
+  children: NoXml[];
+  atributos: Map<string, string>;
+  texto: string;
+  nomeCompleto: string;
+  getAttribute(nome: string): string | null;
+  readonly textContent: string;
+}
+
+function decodificarEntidades(bruto: string): string | null {
+  let saida = "";
+  let i = 0;
+  while (i < bruto.length) {
+    const amp = bruto.indexOf("&", i);
+    if (amp === -1) {
+      saida += bruto.slice(i);
+      break;
+    }
+    saida += bruto.slice(i, amp);
+    const fim = bruto.indexOf(";", amp);
+    if (fim === -1) return null;
+    const entidade = bruto.slice(amp + 1, fim);
+    const predefinidas: Record<string, string> = {
+      amp: "&",
+      lt: "<",
+      gt: ">",
+      quot: '"',
+      apos: "'",
+    };
+    if (entidade in predefinidas) {
+      saida += predefinidas[entidade];
+    } else if (/^#\d+$/.test(entidade) || /^#x[0-9a-fA-F]+$/.test(entidade)) {
+      const codigo = entidade.startsWith("#x")
+        ? Number.parseInt(entidade.slice(2), 16)
+        : Number.parseInt(entidade.slice(1), 10);
+      if (codigo <= 0 || codigo > 0x10ffff) return null;
+      saida += String.fromCodePoint(codigo);
+    } else {
+      return null;
+    }
+    i = fim + 1;
+  }
+  return saida;
+}
+
+/** Parser XML estrito e inerte: sem DOM, sem DTD, sem entidade externa. */
+function analisarXml(xml: string): NoXml | null {
+  if (/<!DOCTYPE|<!ENTITY/i.test(xml)) return null;
+  let pos = 0;
+  const pilha: NoXml[] = [];
+  let raiz: NoXml | null = null;
+  const novoNo = (localName: string, atributos: Map<string, string>): NoXml => ({
+    localName,
+    children: [],
+    atributos,
+    texto: "",
+    nomeCompleto: "",
+    getAttribute(nome: string) {
+      return this.atributos.get(nome) ?? null;
+    },
+    get textContent() {
+      return this.texto + this.children.map((filho) => filho.textContent).join("");
+    },
+  });
+  while (pos < xml.length) {
+    const abre = xml.indexOf("<", pos);
+    const textoBruto = abre === -1 ? xml.slice(pos) : xml.slice(pos, abre);
+    if (textoBruto !== "") {
+      const texto = decodificarEntidades(textoBruto);
+      if (texto === null) return null;
+      if (pilha.length === 0) {
+        if (texto.trim() !== "") return null;
+      } else {
+        pilha[pilha.length - 1].texto += texto;
+      }
+    }
+    if (abre === -1) break;
+    if (xml.startsWith("<!--", abre)) {
+      const fim = xml.indexOf("-->", abre + 4);
+      if (fim === -1) return null;
+      pos = fim + 3;
+      continue;
+    }
+    if (xml.startsWith("<![CDATA[", abre)) {
+      const fim = xml.indexOf("]]>", abre + 9);
+      if (fim === -1 || pilha.length === 0) return null;
+      pilha[pilha.length - 1].texto += xml.slice(abre + 9, fim);
+      pos = fim + 3;
+      continue;
+    }
+    if (xml.startsWith("<?", abre)) {
+      const fim = xml.indexOf("?>", abre + 2);
+      if (fim === -1) return null;
+      pos = fim + 2;
+      continue;
+    }
+    if (xml.startsWith("<!", abre)) return null;
+    const fecha = xml.indexOf(">", abre);
+    if (fecha === -1) return null;
+    const interno = xml.slice(abre + 1, fecha);
+    pos = fecha + 1;
+    if (interno.startsWith("/")) {
+      const nome = interno.slice(1).trim();
+      const topo = pilha.pop();
+      if (!topo || topo.nomeCompleto !== nome) return null;
+      continue;
+    }
+    const autoFecha = interno.endsWith("/");
+    const corpo = autoFecha ? interno.slice(0, -1) : interno;
+    const casamento = /^([^\s/>]+)([\s\S]*)$/.exec(corpo.trim());
+    if (!casamento) return null;
+    const nomeCompleto = casamento[1];
+    const atributos = new Map<string, string>();
+    const resto = casamento[2];
+    const reAtributo = /([^\s=/>]+)\s*=\s*("([^"]*)"|'([^']*)')/g;
+    let consumido = "";
+    let m: RegExpExecArray | null;
+    while ((m = reAtributo.exec(resto)) !== null) {
+      const valor = decodificarEntidades(m[3] ?? m[4] ?? "");
+      if (valor === null || atributos.has(m[1])) return null;
+      atributos.set(m[1], valor);
+      consumido += m[0];
+    }
+    if (resto.replace(/\s+/g, "") !== consumido.replace(/\s+/g, "")) return null;
+    const no = novoNo(nomeCompleto.split(":").pop() ?? nomeCompleto, atributos);
+    no.nomeCompleto = nomeCompleto;
+    if (pilha.length === 0) {
+      if (raiz !== null) return null;
+      raiz = no;
+    } else {
+      pilha[pilha.length - 1].children.push(no);
+    }
+    if (!autoFecha) pilha.push(no);
+  }
+  if (pilha.length !== 0) return null;
+  return raiz;
+}
+
+function textoDe(el: NoXml | undefined): string | undefined {
   if (!el) return undefined;
   const t = (el.textContent ?? "").trim();
   return t === "" ? undefined : t;
 }
 
 function parseNota(xml: string): { nota?: NotaParseada; erro?: string; naoNfe?: boolean } {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(xml, "text/xml");
-  if (doc.getElementsByTagName("parsererror").length > 0) {
+  const raiz = analisarXml(xml);
+  if (raiz === null) {
     return { erro: "XML malformado: o documento não pôde ser lido." };
   }
-  const raiz = doc.documentElement;
   if (!raiz || (raiz.localName !== "NFe" && raiz.localName !== "nfeProc")) {
     return {
       naoNfe: true,
@@ -90,16 +230,16 @@ function parseNota(xml: string): { nota?: NotaParseada; erro?: string; naoNfe?: 
   }
   // Caminho ABSOLUTO (14/12, espelho do Rust): só filho direto conta;
   // primeira ocorrência vence e duplicidade vira E_CAMPO_DUPLICADO.
-  const filhos = (el: Element | undefined, nome: string): Element[] => {
+  const filhos = (el: NoXml | undefined, nome: string): NoXml[] => {
     if (!el) return [];
-    const out: Element[] = [];
+    const out: NoXml[] = [];
     for (let i = 0; i < el.children.length; i++) {
       if (el.children[i].localName === nome) out.push(el.children[i]);
     }
     return out;
   };
   const duplicados: string[] = [];
-  const registrar = (els: Element[], campo: string): Element | undefined => {
+  const registrar = (els: NoXml[], campo: string): NoXml | undefined => {
     if (els.length > 1 && !duplicados.includes(campo)) duplicados.push(campo);
     return els[0];
   };
@@ -107,7 +247,7 @@ function parseNota(xml: string): { nota?: NotaParseada; erro?: string; naoNfe?: 
   const infNFe = registrar(filhos(nfe, "infNFe"), "infNFe");
   const ide = registrar(filhos(infNFe, "ide"), "ide");
   const emit = registrar(filhos(infNFe, "emit"), "emit");
-  const campo = (pai: Element | undefined, nome: string, rotulo: string) =>
+  const campo = (pai: NoXml | undefined, nome: string, rotulo: string) =>
     textoDe(registrar(filhos(pai, nome), rotulo));
   const chaveBruta = infNFe?.getAttribute("Id") ?? undefined;
   const nota: NotaParseada = {
