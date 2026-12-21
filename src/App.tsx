@@ -1,3 +1,4 @@
+import AvisoAtualizacao from "./components/AvisoAtualizacao";
 import { useCallback, useEffect, useRef, useState } from "react";
 import NotaCard from "./components/NotaCard";
 import {
@@ -108,6 +109,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <AvisoAtualizacao />
       <header className="topo">
         <div className="marca">
           <span className="marca-selo" aria-hidden="true">✓</span>
