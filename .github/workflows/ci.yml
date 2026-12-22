@@ -288,7 +288,7 @@ jobs:
         shell: bash
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: \"\"
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
         run: |
           if [ -f src-tauri/tauri.windows-sign.json ]; then
             npm run tauri -- build --config src-tauri/tauri.windows-sign.json
