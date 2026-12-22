@@ -45,6 +45,7 @@
     "build": "tsc -b && vite build",
     "dev": "vite",
     "lint": "eslint .",
+    "design-lint": "node scripts/design-lint.mjs",
     "preview": "vite preview",
     "tabelas:atualizar": "node scripts/update-tabelas.mjs",
     "tabelas:checar": "node scripts/update-tabelas.mjs --check",
