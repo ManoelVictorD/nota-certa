@@ -416,7 +416,7 @@ jobs:
         # Onda G5 (2026-12-19): toda linguagem com código no repo entra
         # na matriz CodeQL com categoria própria; analisar só a
         # principal deixava a outra sem SAST e alertas sem fechamento.
-        language: [javascript-typescript, rust]
+        language: [javascript-typescript, rust, python]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
