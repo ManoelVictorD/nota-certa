@@ -9,7 +9,7 @@ import type { Issue, ScanResultado, StatusNota } from "./types";
 
 /** dhEmi ISO (2026-12-07T10:00:00-03:00) vira data/hora pt-BR na tela e no relatório. */
 export function formatarEmissao(dhEmi: string | null | undefined): string {
-  if (!dhEmi) return "—";
+  if (!dhEmi) return "-";
   const d = new Date(dhEmi);
   if (Number.isNaN(d.getTime())) return dhEmi;
   return d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
@@ -81,7 +81,7 @@ function linhaHtml(nItem: number | null, issue: Issue): string {
   const classe = issue.severidade === "erro" ? "sev-erro" : "sev-aviso";
   const rotulo = issue.severidade === "erro" ? "Erro" : "Aviso";
   const regra = issue.regra ? ` <small>(${escaparHtml(issue.regra)})</small>` : "";
-  return `<tr><td>${nItem ?? "—"}</td><td><code>${escaparHtml(issue.campo)}</code></td><td class="${classe}">${rotulo}</td><td>${escaparHtml(issue.codigo)}${regra}</td><td>${escaparHtml(issue.mensagem)}</td><td>${escaparHtml(issue.sugestao)}</td></tr>`;
+  return `<tr><td>${nItem ?? "-"}</td><td><code>${escaparHtml(issue.campo)}</code></td><td class="${classe}">${rotulo}</td><td>${escaparHtml(issue.codigo)}${regra}</td><td>${escaparHtml(issue.mensagem)}</td><td>${escaparHtml(issue.sugestao)}</td></tr>`;
 }
 
 /** Relatório em HTML autossuficiente (CSS embutido, sem recursos externos). */
@@ -97,12 +97,12 @@ export function paraHtml(scan: ScanResultado, versaoTabelas: string): string {
     corpo += `<section class="nota ${classe}"><header><h2>${escaparHtml(nota.arquivo)}</h2><span class="badge ${classe}">${statusTexto(nota.status)}</span></header>`;
     corpo += "<dl>";
     const meta: Array<[string, string]> = [
-      ["Chave", nota.chave ?? "—"],
-      ["Modelo", nota.modelo ?? "—"],
-      ["Número", nota.numero ?? "—"],
+      ["Chave", nota.chave ?? "-"],
+      ["Modelo", nota.modelo ?? "-"],
+      ["Número", nota.numero ?? "-"],
       ["Emissão", formatarEmissao(nota.dh_emi)],
-      ["Emitente", nota.emitente ?? "—"],
-      ["CRT", nota.crt ?? "—"],
+      ["Emitente", nota.emitente ?? "-"],
+      ["CRT", nota.crt ?? "-"],
     ];
     for (const [rotulo, valor] of meta) {
       corpo += `<div><dt>${rotulo}</dt><dd>${escaparHtml(valor)}</dd></div>`;
@@ -114,7 +114,7 @@ export function paraHtml(scan: ScanResultado, versaoTabelas: string): string {
       for (const issue of item.issues) linhas.push(linhaHtml(item.n_item, issue));
     }
     if (linhas.length === 0) {
-      corpo += `<p class="sem-achados">Sem achados — CST, cClassTrib e grupo IBSCBS conferidos.</p>`;
+      corpo += `<p class="sem-achados">Sem achados, CST, cClassTrib e grupo IBSCBS conferidos.</p>`;
     } else {
       corpo += `<table><thead><tr><th>Item</th><th>Campo</th><th>Severidade</th><th>Código</th><th>O que está errado</th><th>O que corrigir</th></tr></thead><tbody>${linhas.join("")}</tbody></table>`;
     }
@@ -124,7 +124,7 @@ export function paraHtml(scan: ScanResultado, versaoTabelas: string): string {
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>nota-certa — relatório de validação</title>
+<title>nota-certa: relatório de validação</title>
 <style>
 :root{--verde:#14532d;--verde-escuro:#0b2e18;--creme:#f7f1e6;--cobre:#b45309;--texto:#1f2a24;--muted:#5b6b60;--vermelho:#b91c1c;--branco:#fff}
 *{box-sizing:border-box}
@@ -158,7 +158,7 @@ footer strong{color:var(--texto)}
 </style>
 </head>
 <body>
-<header class="topo"><h1>nota<span>-</span>certa</h1><p>Relatório de validação de XML de NF-e/NFC-e — grupo IBSCBS, CST e cClassTrib (NT 2025.002). Tabelas oficiais embarcadas, versão ${escaparHtml(versaoTabelas)}.</p></header>
+<header class="topo"><h1>nota<span>-</span>certa</h1><p>Relatório de validação de XML de NF-e/NFC-e, grupo IBSCBS, CST e cClassTrib (NT 2025.002). Tabelas oficiais embarcadas, versão ${escaparHtml(versaoTabelas)}.</p></header>
 <section class="resumo">
 <div class="cartao"><b>${scan.resumo.total_arquivos}</b><span>arquivos validados</span></div>
 <div class="cartao"><b>${scan.resumo.aprovadas}</b><span>aprovadas</span></div>
@@ -168,7 +168,7 @@ footer strong{color:var(--texto)}
 <div class="cartao aviso"><b>${scan.resumo.total_avisos}</b><span>avisos</span></div>
 </section>
 <main>${corpo}</main>
-<footer><p><strong>Ressalva:</strong> validar não é garantir aceitação pela SEFAZ. Este relatório confere leiaute e tabelas antes da emissão; a SEFAZ aplica outras regras e o estado do cadastro do emitente. Em caso de dúvida sobre o enquadramento tributário, <strong>confirme com o seu contador</strong>.</p><p>Gerado localmente pelo nota-certa — os XMLs nunca saíram da máquina.</p></footer>
+<footer><p><strong>Ressalva:</strong> validar não é garantir aceitação pela SEFAZ. Este relatório confere leiaute e tabelas antes da emissão; a SEFAZ aplica outras regras e o estado do cadastro do emitente. Em caso de dúvida sobre o enquadramento tributário, <strong>confirme com o seu contador</strong>.</p><p>Gerado localmente pelo nota-certa, os XMLs nunca saíram da máquina.</p></footer>
 </body>
 </html>`;
 }

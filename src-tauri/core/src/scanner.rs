@@ -74,7 +74,7 @@ fn coletar_xmls(raiz: &Path, raiz_canonica: &Path) -> Result<(Vec<PathBuf>, usiz
             visitadas += 1;
             if visitadas > MAX_ENTRADAS {
                 return Err(ErroVarredura::Leitura(format!(
-                    "a pasta tem entradas demais (acima de {MAX_ENTRADAS}) — divida em lotes menores."
+                    "a pasta tem entradas demais (acima de {MAX_ENTRADAS}), divida em lotes menores."
                 )));
             }
             let caminho = entrada.path();
@@ -119,7 +119,7 @@ fn coletar_xmls(raiz: &Path, raiz_canonica: &Path) -> Result<(Vec<PathBuf>, usiz
             arquivos.push(destino);
             if arquivos.len() > MAX_ARQUIVOS {
                 return Err(ErroVarredura::Leitura(format!(
-                    "a pasta tem mais de {MAX_ARQUIVOS} arquivos XML — divida em lotes menores."
+                    "a pasta tem mais de {MAX_ARQUIVOS} arquivos XML, divida em lotes menores."
                 )));
             }
         }

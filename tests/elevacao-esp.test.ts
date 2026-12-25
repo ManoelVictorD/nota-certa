@@ -26,8 +26,8 @@ describe("tabelas oficiais (fronteiras)", () => {
     expect(escaparHtml("a & b")).toBe("a &amp; b");
   });
   it("formatarEmissao trata nulo e inválido sem quebrar", () => {
-    expect(formatarEmissao(null)).toBe("—");
-    expect(formatarEmissao(undefined)).toBe("—");
+    expect(formatarEmissao(null)).toBe("-");
+    expect(formatarEmissao(undefined)).toBe("-");
     expect(formatarEmissao("nao-e-data")).toBe("nao-e-data");
   });
 });

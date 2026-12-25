@@ -238,7 +238,7 @@ function parseNota(xml: string): { nota?: NotaParseada; erro?: string; naoNfe?: 
   if (!raiz || (raiz.localName !== "NFe" && raiz.localName !== "nfeProc")) {
     return {
       naoNfe: true,
-      erro: `o elemento raiz é <${raiz?.localName ?? "?"}>, não <NFe> nem <nfeProc> — este arquivo não é um XML de NF-e/NFC-e.`,
+      erro: `o elemento raiz é <${raiz?.localName ?? "?"}>, não <NFe> nem <nfeProc>, este arquivo não é um XML de NF-e/NFC-e.`,
     };
   }
   // Caminho ABSOLUTO (14/12, espelho do Rust): só filho direto conta;
@@ -310,7 +310,7 @@ function validarItem(
         erro(
           "E_IBSCBS_AUSENTE",
           campo,
-          `grupo IBSCBS ausente no item ${n} — a nota será rejeitada (código 1115) para emitente do Regime Normal (CRT 3).`,
+          `grupo IBSCBS ausente no item ${n}, a nota será rejeitada (código 1115) para emitente do Regime Normal (CRT 3).`,
           "Inclua o grupo IBSCBS no item, com CST e cClassTrib coerentes com a operação. Confirme com o seu contador.",
           "UB12-10",
         ),
@@ -320,7 +320,7 @@ function validarItem(
         aviso(
           "A_IBSCBS_AUSENTE",
           campo,
-          `grupo IBSCBS ausente no item ${n}. Para CRT ${crt} (Simples Nacional/MEI) o grupo passa a ser obrigatório a partir de 04/01/2027 — antecipe a adequação.`,
+          `grupo IBSCBS ausente no item ${n}. Para CRT ${crt} (Simples Nacional/MEI) o grupo passa a ser obrigatório a partir de 04/01/2027, antecipe a adequação.`,
           "Inclua o grupo IBSCBS no item, com CST e cClassTrib coerentes com a operação. Confirme com o seu contador.",
           "UB12-10",
         ),
@@ -366,7 +366,7 @@ function validarItem(
           aviso(
             "A_CST_ENCERRADO",
             campoItem(n, "CST"),
-            `CST ${item.cst} (${entrada.nome}) está ENCERRADO desde 01/01/2026 — não tem cClassTrib ativo.`,
+            `CST ${item.cst} (${entrada.nome}) está ENCERRADO desde 01/01/2026, não tem cClassTrib ativo.`,
             "Troque o enquadramento por um CST vigente. Confirme com o seu contador.",
           ),
         );
@@ -415,7 +415,7 @@ function validarItem(
         aviso(
           "A_CCLASSTRIB_NAO_TABELADO",
           campoItem(n, "cClassTrib"),
-          `cClassTrib ${cc} não consta na tabela embarcada (v${tabelas.versao} — subconjunto verificado de 31 dos 173 códigos oficiais). Isso NÃO significa que o código seja inválido.`,
+          `cClassTrib ${cc} não consta na tabela embarcada (v${tabelas.versao}, subconjunto verificado de 31 dos 173 códigos oficiais). Isso NÃO significa que o código seja inválido.`,
           "Confira o código na tabela oficial vigente (Portal da Conformidade Fácil) e, se for o caso, atualize as tabelas do app (npm run tabelas:atualizar).",
         ),
       );
@@ -428,7 +428,7 @@ function validarItem(
         aviso(
           "A_VBC_AUSENTE",
           campoItem(n, "vBC"),
-          `vBC ausente no item ${n} — o CST ${cstValido.codigo} (${cstValido.nome}) carrega grupo de valores (base de cálculo).`,
+          `vBC ausente no item ${n}, o CST ${cstValido.codigo} (${cstValido.nome}) carrega grupo de valores (base de cálculo).`,
           "Confira se o grupo IBSCBS do item está completo (vBC e alíquotas/valores do IBS e da CBS).",
         ),
       );
@@ -466,7 +466,7 @@ export function validarXml(
       erro(
         "E_ARQUIVO_GRANDE",
         arquivo,
-        `o arquivo tem mais de ${TAMANHO_MAXIMO_XML_BYTES} bytes — acima do limite por XML.`,
+        `o arquivo tem mais de ${TAMANHO_MAXIMO_XML_BYTES} bytes, acima do limite por XML.`,
         "Divida a pasta em lotes menores ou confira se o arquivo é mesmo um XML de NF-e.",
       ),
     );
@@ -504,7 +504,7 @@ export function validarXml(
       erro(
         "E_CAMPO_DUPLICADO",
         campoDup,
-        `campo ${campoDup} repetido no XML — só a primeira ocorrência vale e a nota é reprovada.`,
+        `campo ${campoDup} repetido no XML, só a primeira ocorrência vale e a nota é reprovada.`,
         "Remova o campo repetido e gere o XML novamente no emissor.",
       ),
     );
@@ -515,7 +515,7 @@ export function validarXml(
         "E_MODELO",
         "ide/mod",
         nota.modelo === undefined
-          ? "campo ide/mod ausente — não foi possível identificar o modelo do documento."
+          ? "campo ide/mod ausente, não foi possível identificar o modelo do documento."
           : `modelo ${nota.modelo} não é NF-e (55) nem NFC-e (65).`,
         "A v1 valida apenas NF-e e NFC-e. Confira se o arquivo é mesmo uma nota fiscal eletrônica.",
       ),
@@ -531,7 +531,7 @@ export function validarXml(
       erro(
         "E_CRT_INVALIDO",
         "emit/CRT",
-        `CRT "${crt}" inválido — os valores do leiaute são 1, 2, 3 ou 4. A obrigatoriedade do grupo IBSCBS foi tratada como erro.`,
+        `CRT "${crt}" inválido, os valores do leiaute são 1, 2, 3 ou 4. A obrigatoriedade do grupo IBSCBS foi tratada como erro.`,
         "Confira o CRT no cadastro do emitente (emit/CRT: 1, 2, 3 ou 4).",
       ),
     );
@@ -541,7 +541,7 @@ export function validarXml(
       erro(
         "E_SEM_ITENS",
         "infNFe",
-        "a nota não tem nenhum item (det) — documento sem itens não pode ser aprovado.",
+        "a nota não tem nenhum item (det), documento sem itens não pode ser aprovado.",
         "Confira se o XML está completo, com os itens da operação.",
       ),
     );
@@ -551,7 +551,7 @@ export function validarXml(
       aviso(
         "A_CRT_AUSENTE",
         "emit/CRT",
-        "CRT do emitente não informado — a obrigatoriedade do grupo IBSCBS foi tratada como aviso, não como erro.",
+        "CRT do emitente não informado, a obrigatoriedade do grupo IBSCBS foi tratada como aviso, não como erro.",
         "Confira o CRT no cadastro do emitente (emit/CRT: 1, 2, 3 ou 4).",
       ),
     );

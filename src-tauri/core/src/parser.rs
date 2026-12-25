@@ -209,7 +209,7 @@ pub fn parse(xml: &str) -> Result<NotaParseada, ErroParse> {
         Some("NFe") | Some("nfeProc") => Ok(nota),
         Some(outro) => Err(ErroParse {
             mensagem: format!(
-                "o elemento raiz é <{outro}>, não <NFe> nem <nfeProc> — este arquivo não é um XML de NF-e/NFC-e."
+                "o elemento raiz é <{outro}>, não <NFe> nem <nfeProc>, este arquivo não é um XML de NF-e/NFC-e."
             ),
         }),
         None => Err(ErroParse {

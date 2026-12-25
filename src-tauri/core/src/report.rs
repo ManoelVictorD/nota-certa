@@ -116,12 +116,12 @@ pub fn para_html(scan: &ScanResultado, versao_tabelas: &str) -> String {
         ));
         corpo.push_str("<dl>");
         let meta = [
-            ("Chave", nota.chave.as_deref().unwrap_or("—")),
-            ("Modelo", nota.modelo.as_deref().unwrap_or("—")),
-            ("Número", nota.numero.as_deref().unwrap_or("—")),
-            ("Emissão", nota.dh_emi.as_deref().unwrap_or("—")),
-            ("Emitente", nota.emitente.as_deref().unwrap_or("—")),
-            ("CRT", nota.crt.as_deref().unwrap_or("—")),
+            ("Chave", nota.chave.as_deref().unwrap_or("-")),
+            ("Modelo", nota.modelo.as_deref().unwrap_or("-")),
+            ("Número", nota.numero.as_deref().unwrap_or("-")),
+            ("Emissão", nota.dh_emi.as_deref().unwrap_or("-")),
+            ("Emitente", nota.emitente.as_deref().unwrap_or("-")),
+            ("CRT", nota.crt.as_deref().unwrap_or("-")),
         ];
         for (rotulo, valor) in meta {
             corpo.push_str(&format!(
@@ -143,7 +143,7 @@ pub fn para_html(scan: &ScanResultado, versao_tabelas: &str) -> String {
             }
             corpo.push_str("</tbody></table>");
         } else {
-            corpo.push_str("<p class=\"sem-achados\">Nenhum achado — grupo IBSCBS, CST e cClassTrib conferidos.</p>");
+            corpo.push_str("<p class=\"sem-achados\">Nenhum achado, grupo IBSCBS, CST e cClassTrib conferidos.</p>");
         }
         corpo.push_str("</section>");
     }
@@ -153,7 +153,7 @@ pub fn para_html(scan: &ScanResultado, versao_tabelas: &str) -> String {
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>nota-certa — Relatório de validação de NF-e/NFC-e</title>
+<title>nota-certa: Relatório de validação de NF-e/NFC-e</title>
 <style>
 :root{{--petroleo:#164E63;--coral:#F97316;--branco:#FFFFFF;--fundo:#F4F7F8;--texto:#1F2A33;--muted:#5B6B76;--verde:#15803D;--amber:#B45309;--vermelho:#B91C1C;}}
 *{{box-sizing:border-box}}
@@ -193,7 +193,7 @@ footer strong{{color:var(--texto)}}
 </style>
 </head>
 <body>
-<header class="topo"><h1>nota<span>-</span>certa</h1><p>Relatório de validação de XML de NF-e/NFC-e — grupo IBSCBS, CST e cClassTrib (NT 2025.002). Tabelas oficiais embarcadas, versão {versao_tabelas}.</p></header>
+<header class="topo"><h1>nota<span>-</span>certa</h1><p>Relatório de validação de XML de NF-e/NFC-e, grupo IBSCBS, CST e cClassTrib (NT 2025.002). Tabelas oficiais embarcadas, versão {versao_tabelas}.</p></header>
 <section class="resumo">
 <div class="cartao"><b>{}</b><span>arquivos validados</span></div>
 <div class="cartao"><b>{}</b><span>aprovadas</span></div>
@@ -203,7 +203,7 @@ footer strong{{color:var(--texto)}}
 <div class="cartao aviso"><b>{}</b><span>avisos</span></div>
 </section>
 <main>{corpo}</main>
-<footer><p><strong>Ressalva:</strong> validar não é garantir aceitação pela SEFAZ. Este relatório confere leiaute e tabelas antes da emissão; a SEFAZ aplica outras regras e o estado do cadastro do emitente. Em caso de dúvida sobre o enquadramento tributário, <strong>confirme com o seu contador</strong>.</p><p>Gerado localmente pelo nota-certa — os XMLs nunca saíram da máquina.</p></footer>
+<footer><p><strong>Ressalva:</strong> validar não é garantir aceitação pela SEFAZ. Este relatório confere leiaute e tabelas antes da emissão; a SEFAZ aplica outras regras e o estado do cadastro do emitente. Em caso de dúvida sobre o enquadramento tributário, <strong>confirme com o seu contador</strong>.</p><p>Gerado localmente pelo nota-certa, os XMLs nunca saíram da máquina.</p></footer>
 </body>
 </html>"#,
         scan.resumo.total_arquivos,
@@ -227,7 +227,7 @@ fn linha_html(n_item: Option<u32>, issue: &crate::model::Issue) -> String {
         .unwrap_or_default();
     format!(
         "<tr><td>{}</td><td><code>{}</code></td><td class=\"{classe}\">{rotulo}</td><td>{}{}</td><td>{}</td><td>{}</td></tr>",
-        n_item.map(|n| n.to_string()).unwrap_or_else(|| "—".to_string()),
+        n_item.map(|n| n.to_string()).unwrap_or_else(|| "-".to_string()),
         escapar_html(&issue.campo),
         escapar_html(&issue.codigo),
         regra,

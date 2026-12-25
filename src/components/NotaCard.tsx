@@ -11,7 +11,7 @@ function rotuloStatus(status: NotaResultado["status"]): string {
 function LinhaIssue({ issue, nItem }: { issue: Issue; nItem: number | null }) {
   return (
     <tr>
-      <td>{nItem ?? "—"}</td>
+      <td>{nItem ?? "-"}</td>
       <td>
         <code>{issue.campo}</code>
       </td>
@@ -67,26 +67,26 @@ export default function NotaCard({ nota }: { nota: NotaResultado }) {
       {aberto ? (
         <div className="nota-detalhe">
           <dl>
-            <div><dt>Modelo</dt><dd>{nota.modelo ?? "—"}</dd></div>
-            <div><dt>Número</dt><dd>{nota.numero ?? "—"}</dd></div>
+            <div><dt>Modelo</dt><dd>{nota.modelo ?? "-"}</dd></div>
+            <div><dt>Número</dt><dd>{nota.numero ?? "-"}</dd></div>
             <div><dt>Emissão</dt><dd>{formatarEmissao(nota.dh_emi)}</dd></div>
-            <div><dt>Emitente</dt><dd>{nota.emitente ?? "—"}</dd></div>
-            <div><dt>CRT</dt><dd>{nota.crt ?? "—"}</dd></div>
-            <div><dt>Chave</dt><dd className="chave">{nota.chave ?? "—"}</dd></div>
+            <div><dt>Emitente</dt><dd>{nota.emitente ?? "-"}</dd></div>
+            <div><dt>CRT</dt><dd>{nota.crt ?? "-"}</dd></div>
+            <div><dt>Chave</dt><dd className="chave">{nota.chave ?? "-"}</dd></div>
           </dl>
           {nota.itens.length > 0 ? (
             <p className="itens-lista">
               Itens:{" "}
               {nota.itens
                 .map((item) =>
-                  `${item.n_item}${item.x_prod ? ` — ${item.x_prod}` : ""}${item.cst ? ` (CST ${item.cst}${item.cclass_trib ? `, cClassTrib ${item.cclass_trib}` : ""})` : ""}`,
+                  `${item.n_item}${item.x_prod ? `, ${item.x_prod}` : ""}${item.cst ? ` (CST ${item.cst}${item.cclass_trib ? `, cClassTrib ${item.cclass_trib}` : ""})` : ""}`,
                 )
                 .join(" · ")}
             </p>
           ) : null}
           {!temAchados ? (
             <p className="sem-achados">
-              Sem achados — CST, cClassTrib e grupo IBSCBS conferidos.
+              Sem achados, CST, cClassTrib e grupo IBSCBS conferidos.
             </p>
           ) : (
             <table>

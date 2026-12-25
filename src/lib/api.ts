@@ -72,7 +72,7 @@ const apiTauri: NotaApi = {
     }
     if (xmls.length > MAX_ARQUIVOS_POR_VARREDURA) {
       throw new Error(
-        `a pasta tem mais de ${MAX_ARQUIVOS_POR_VARREDURA} arquivos XML — divida em lotes menores.`,
+        `a pasta tem mais de ${MAX_ARQUIVOS_POR_VARREDURA} arquivos XML, divida em lotes menores.`,
       );
     }
     const notas: NotaResultado[] = [];
@@ -111,7 +111,7 @@ const apiDemo: NotaApi = {
   },
   async validarPasta(): Promise<ScanResultado> {
     throw new Error(
-      "no modo navegador não há acesso a pastas do disco — escolha a pasta no seletor de arquivos abaixo.",
+      "no modo navegador não há acesso a pastas do disco, escolha a pasta no seletor de arquivos abaixo.",
     );
   },
   async validarXmlTexto(xml: string, arquivo: string): Promise<NotaResultado> {
@@ -131,7 +131,7 @@ const apiDemo: NotaApi = {
     }
     if (xmls.length > MAX_ARQUIVOS_POR_VARREDURA) {
       throw new Error(
-        `a pasta tem mais de ${MAX_ARQUIVOS_POR_VARREDURA} arquivos XML — divida em lotes menores.`,
+        `a pasta tem mais de ${MAX_ARQUIVOS_POR_VARREDURA} arquivos XML, divida em lotes menores.`,
       );
     }
     const notas: NotaResultado[] = [];

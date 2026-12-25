@@ -108,7 +108,7 @@ fn validar_nota(nota: NotaParseada, arquivo: &str, tabelas: &Tabelas) -> NotaRes
         issues_nota.push(Issue::erro(
             "E_CAMPO_DUPLICADO",
             campo.clone(),
-            format!("campo {campo} repetido no XML — só a primeira ocorrência vale e a nota é reprovada."),
+            format!("campo {campo} repetido no XML, só a primeira ocorrência vale e a nota é reprovada."),
             "Remova o campo repetido e gere o XML novamente no emissor.",
             None,
         ));
@@ -127,7 +127,7 @@ fn validar_nota(nota: NotaParseada, arquivo: &str, tabelas: &Tabelas) -> NotaRes
         None => issues_nota.push(Issue::erro(
             "E_MODELO",
             "ide/mod",
-            "campo ide/mod ausente — não foi possível identificar o modelo do documento.",
+            "campo ide/mod ausente, não foi possível identificar o modelo do documento.",
             "Confira se o XML está completo (grupo ide com o campo mod).",
             None,
         )),
@@ -145,7 +145,7 @@ fn validar_nota(nota: NotaParseada, arquivo: &str, tabelas: &Tabelas) -> NotaRes
             "E_CRT_INVALIDO",
             "emit/CRT",
             format!(
-                "CRT \"{crt}\" inválido — os valores do leiaute são 1, 2, 3 ou 4. A obrigatoriedade do grupo IBSCBS foi tratada como erro."
+                "CRT \"{crt}\" inválido, os valores do leiaute são 1, 2, 3 ou 4. A obrigatoriedade do grupo IBSCBS foi tratada como erro."
             ),
             "Confira o CRT no cadastro do emitente (emit/CRT: 1, 2, 3 ou 4).",
             None,
@@ -155,7 +155,7 @@ fn validar_nota(nota: NotaParseada, arquivo: &str, tabelas: &Tabelas) -> NotaRes
         issues_nota.push(Issue::erro(
             "E_SEM_ITENS",
             "infNFe",
-            "a nota não tem nenhum item (det) — documento sem itens não pode ser aprovado.",
+            "a nota não tem nenhum item (det), documento sem itens não pode ser aprovado.",
             "Confira se o XML está completo, com os itens da operação.",
             None,
         ));
@@ -164,7 +164,7 @@ fn validar_nota(nota: NotaParseada, arquivo: &str, tabelas: &Tabelas) -> NotaRes
         issues_nota.push(Issue::aviso(
             "A_CRT_AUSENTE",
             "emit/CRT",
-            "CRT do emitente não informado — a obrigatoriedade do grupo IBSCBS foi tratada como aviso, não como erro.",
+            "CRT do emitente não informado, a obrigatoriedade do grupo IBSCBS foi tratada como aviso, não como erro.",
             "Confira o CRT no cadastro do emitente (emit/CRT: 1, 2, 3 ou 4).",
             None,
         ));
@@ -234,7 +234,7 @@ fn validar_item(
                 "E_IBSCBS_AUSENTE",
                 campo,
                 format!(
-                    "grupo IBSCBS ausente no item {n} — a nota será rejeitada (código 1115) para emitente do Regime Normal (CRT 3)."
+                    "grupo IBSCBS ausente no item {n}, a nota será rejeitada (código 1115) para emitente do Regime Normal (CRT 3)."
                 ),
                 "Inclua o grupo IBSCBS no item, com CST e cClassTrib coerentes com a operação. Confirme com o seu contador.",
                 Some("UB12-10".to_string()),
@@ -244,7 +244,7 @@ fn validar_item(
                 "A_IBSCBS_AUSENTE",
                 campo,
                 format!(
-                    "grupo IBSCBS ausente no item {n}. Para CRT {crt} (Simples Nacional/MEI) o grupo passa a ser obrigatório a partir de 04/01/2027 — antecipe a adequação."
+                    "grupo IBSCBS ausente no item {n}. Para CRT {crt} (Simples Nacional/MEI) o grupo passa a ser obrigatório a partir de 04/01/2027, antecipe a adequação."
                 ),
                 "Inclua o grupo IBSCBS no item, com CST e cClassTrib coerentes com a operação. Confirme com o seu contador.",
                 Some("UB12-10".to_string()),
@@ -300,7 +300,7 @@ fn validar_item(
                             issues.push(Issue::aviso(
                                 "A_CST_ENCERRADO",
                                 campo_item(n, "CST"),
-                                format!("CST {cst} ({}) está ENCERRADO desde 01/01/2026 — não tem cClassTrib ativo.", entrada.nome),
+                                format!("CST {cst} ({}) está ENCERRADO desde 01/01/2026, não tem cClassTrib ativo.", entrada.nome),
                                 "Troque o enquadramento por um CST vigente. Confirme com o seu contador.",
                                 None,
                             ));
@@ -352,7 +352,7 @@ fn validar_item(
                         "A_CCLASSTRIB_NAO_TABELADO",
                         campo_item(n, "cClassTrib"),
                         format!(
-                            "cClassTrib {cc} não consta na tabela embarcada (v{} — subconjunto verificado de 31 dos 173 códigos oficiais). Isso NÃO significa que o código seja inválido.",
+                            "cClassTrib {cc} não consta na tabela embarcada (v{}, subconjunto verificado de 31 dos 173 códigos oficiais). Isso NÃO significa que o código seja inválido.",
                             tabelas.versao
                         ),
                         "Confira o código na tabela oficial vigente (Portal da Conformidade Fácil) e, se for o caso, atualize as tabelas do app (npm run tabelas:atualizar).",
@@ -372,7 +372,7 @@ fn validar_item(
                         "A_VBC_AUSENTE",
                         campo_item(n, "vBC"),
                         format!(
-                            "vBC ausente no item {n} — o CST {} ({}) carrega grupo de valores (base de cálculo).",
+                            "vBC ausente no item {n}, o CST {} ({}) carrega grupo de valores (base de cálculo).",
                             entrada.codigo, entrada.nome
                         ),
                         "Confira se o grupo IBSCBS do item está completo (vBC e alíquotas/valores do IBS e da CBS).",

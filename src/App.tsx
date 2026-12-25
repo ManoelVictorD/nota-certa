@@ -117,7 +117,7 @@ export default function App() {
             <h1>
               nota<span>-</span>certa
             </h1>
-            <p>Validador offline de XML de NF-e/NFC-e — grupo IBS/CBS, CST e cClassTrib</p>
+            <p>Validador offline de XML de NF-e/NFC-e, grupo IBS/CBS, CST e cClassTrib</p>
           </div>
         </div>
         <div className="topo-badges">
@@ -131,7 +131,7 @@ export default function App() {
       </header>
 
       <div className="aviso-sefaz" role="alert">
-        <strong>Atenção:</strong> validar não garante aceitação pela SEFAZ — a
+        <strong>Atenção:</strong> validar não garante aceitação pela SEFAZ, a
         SEFAZ aplica outras regras e o estado do cadastro do emitente. Em caso
         de dúvida sobre o enquadramento tributário,{" "}
         <strong>confirme com o seu contador</strong>.
@@ -143,7 +143,7 @@ export default function App() {
           <p className="explicacao">
             Escolha a pasta com os XMLs de NF-e/NFC-e. A validação roda{" "}
             <strong>100% offline</strong>: nenhum arquivo sai da sua máquina. O
-            relatório mostra o campo exato a corrigir em cada nota — CST,
+            relatório mostra o campo exato a corrigir em cada nota, CST,
             cClassTrib ou grupo IBSCBS ausente.
           </p>
 
@@ -237,7 +237,7 @@ export default function App() {
             }}
           />
           {ocupado ? (
-            <p role="status" aria-live="polite">Carregando — validando os XMLs selecionados…</p>
+            <p role="status" aria-live="polite">Carregando, validando os XMLs selecionados…</p>
           ) : null}
           {erro ? <p className="erro-mensagem" role="alert">{erro} Confira a seleção e tente de novo.</p> : null}
           {!scan && !ocupado ? (
@@ -341,7 +341,7 @@ export default function App() {
             <ol>
               <li>
                 <strong>Escolha a pasta</strong> com os XMLs de NF-e (modelo
-                55) ou NFC-e (modelo 65) — ou arquivos avulsos.
+                55) ou NFC-e (modelo 65), ou arquivos avulsos.
               </li>
               <li>
                 <strong>O app valida cada nota</strong>: presença do grupo
@@ -352,7 +352,7 @@ export default function App() {
               <li>
                 <strong>Corrija o que apontar</strong>: cada achado mostra o
                 campo exato (<code>det[1]/imposto/IBSCBS/CST</code>), o motivo
-                e a sugestão — antes de emitir, não na rejeição.
+                e a sugestão, antes de emitir, não na rejeição.
               </li>
               <li>
                 <strong>Exporte o relatório</strong> em HTML (para enviar ao
@@ -372,7 +372,7 @@ export default function App() {
       <footer>
         <p>
           Tabelas oficiais embarcadas v{info?.versao ?? TABELAS.versao} (
-          {info?.versao_fonte ?? TABELAS.versao_fonte}) —{" "}
+          {info?.versao_fonte ?? TABELAS.versao_fonte}), {" "}
           {info?.cst_total ?? TABELAS.cst.length} CST e{" "}
           {info?.cclass_trib_total ?? TABELAS.cclass_trib.length} cClassTrib
           conferidos. Fonte: {info?.fonte ?? TABELAS.fonte}.
@@ -384,7 +384,7 @@ export default function App() {
           <code>scripts/update-tabelas.mjs</code>).
         </p>
         <p>
-          <strong>Validar não garante aceitação pela SEFAZ — confirme com o
+          <strong>Validar não garante aceitação pela SEFAZ, confirme com o
           seu contador.</strong> Os XMLs nunca saem da sua máquina.
         </p>
       </footer>
