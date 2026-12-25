@@ -6,5 +6,5 @@
   "settleMs": 900,
   "maxDiffRatio": 0.02,
   "axeMaxGraves": 0,
-  "nota": "Gate visual integral 17/12/2026: baselines 1440/768/390 geradas e olhadas localmente; axe critical/serious=0, console zero, overflow zero. Atualizar baseline exige revisao visual registrada."
+  "nota": "Gate visual integral: baselines 1440/768/390 atualizadas em 25/12/2026 após revisão visual das três capturas, que refletem o texto atual da interface sem travessão; axe critical/serious=0, console zero, overflow zero, teto de diff inalterado em 2,0%. Atualizar baseline exige revisão visual registrada."
 }
