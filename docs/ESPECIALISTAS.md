@@ -66,3 +66,7 @@ Windows/macOS/Linux com fumaça, release com SHA256SUMS, cosign
 keyless verificado, SBOM por SO e macOS ad-hoc. Resta só o
 impossível sem pagar, nomeado com fonte em `docs/DESKTOP.md`:
 Authenticode e notarização.
+
+## ESP-01 Produto: passada de 26/12/2026
+
+Veredito ESP-01: PASSA nesta passada, amarrado ao HEAD base `2f63d02492ddb89c2473584a1a94de4eddb2a2b7` e ao commit filho direto desta passada, que contém este registro; o HEAD final publicado e o CI são conferidos no relatório do grupo H da passada de 26/12/2026 às 06:15. Aplicado em `docs/PRODUTO.md`, preservando tudo o que existia: feature toggles com ciclo de vida, árvore de oportunidade e solução com North Star sem telemetria afirmada, Kano com 10 itens, 2 por classe nas classes obrigatória, desempenho, atrativa, indiferente e reversa, CD3 com 5 candidatos ordenados pela razão, pré-mortem com 5 causas com mitigação, sinal ou decisão e dono, mapeamento de suposições em desejabilidade, viabilidade e factibilidade com importância, evidência, teste do quadrante importante sem evidência e decisão registrada, e mapa de impacto de Gojko Adzic com ator, impacto, entregável e suposição testável. Nenhum número, usuário, métrica ou amostra inventado; hipótese registrada como hipótese. Vereditos existentes das demais disciplinas preservados sem alteração.
