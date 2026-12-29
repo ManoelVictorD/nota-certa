@@ -74,3 +74,36 @@ Veredito ESP-01: PASSA nesta passada, amarrado ao HEAD base `2f63d02492ddb89c247
 ## ESP-01 Produto, passada de 29/12/2026
 
 Base relida no remoto antes da edição: `62f39b316e3e` (`62f39b316e3ec1fdcbc7a5f255fc9b1d7dc36d5f`). Aplicado em `docs/PRODUTO.md`, preservando tudo o que existia: teste de porta falsa com funcionalidade candidata específica deste produto, ponto de entrada honesto, hipótese e limiar de decisão definidos antes da exposição, registro do resultado declarado como não executado até a janela rodar e retirada da porta ao fim da janela; e sensibilidade de preço de Van Westendorp com conceito precificado e unidade de cobrança declarados antes da coleta, perfil e amostra alvo como estimativa, as quatro perguntas abertas, critério para resposta inválida fora das curvas, curvas acumuladas e faixa aceitável entre o ponto de barateza marginal e o ponto de encarecimento marginal, com ponto de indiferença e ponto ótimo somente como referência de percepção e decisão cruzada com custo, margem e teste real de compra. Nenhum número, demanda, amostra ou preço inventado como fato; estimativa declarada como estimativa e coleta não executada registrada como tal. Vereditos existentes das demais disciplinas preservados sem alteração.
+
+## ESP-08 a ESP-14 em 29/12/2026, base `f21ed71746d38c015c042be59911e023c84dc50f`
+
+Validador offline de NF-e e NFC-e em Tauri, com a correção de cargo
+audit desta manhã preservada e sem mudança visual.
+
+- ESP-08 desktop: N/A nomeado. O aplicativo é Tauri, não Electron;
+  buscados em código e manifestos, não há experimentalFeatures,
+  enableBlinkFeatures nem contextBridge para desligar ou estreitar, e
+  a superfície de desktop real é a do Tauri já auditada nas passadas
+  próprias.
+- ESP-09 IoT: N/A. Sem firmware nem dispositivo.
+- ESP-10 cloud e SRE: N/A com decisão. Varredura local com tetos de
+  500 arquivos e 5.000.000 de bytes por XML registrados em
+  docs/SLO.md, 0 processos de servidor; sem Kubernetes, sem
+  PodDisruptionBudget.
+- ESP-11 ofensiva: N/A buscado. Sem servidor HTTP, sem parâmetro de
+  consulta, corpo ou cookie e sem limite de uso único; a pasta é lida
+  uma vez por varredura na própria máquina.
+- ESP-12 defensiva e AppSec: PASSA. Integridade da versão publicada,
+  SSDF PS.2, pelo caminho que a release já usa: instaladores com
+  SHA256SUMS assinado por cosign keyless e SBOM atestado por sistema.
+  Quem baixa confere a assinatura do SHA256SUMS com o bundle
+  publicado e roda a soma de verificação dos arquivos antes de
+  instalar, e a identidade esperada é a do workflow de release na tag
+  baixada. Autorização por objeto com duas contas é N/A, porque não há
+  contas nem objetos de terceiros guardados.
+- ESP-13 privacidade e LGPD: PASSA. Retenção zero fora da máquina,
+  eliminação do exportado e análise de impacto no PRIVACY.md, artigos
+  15, 16, 5 XVII e 38.
+- ESP-14 QA: PASSA. tests/esp08-14-2026-12-29.test.ts cobre o caso de
+  uso de conferir antes de emitir nos três fluxos e adivinha erro em
+  entidade XML, vazio e lixo.

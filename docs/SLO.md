@@ -7,3 +7,14 @@
 - **Recuperação:** rollback pela release anterior (docs/ROLLBACK.md);
   dado local do usuário não é tocado pela recuperação.
 - **Revisão:** SLO e orçamento revistos a cada rotação de especialistas.
+
+## Capacidade na máquina de quem emite (29/12/2026)
+
+Não há serviço com demanda variável: a varredura roda no computador da
+pessoa, com teto de 500 arquivos por varredura e de 5.000.000 de bytes
+por XML, que são os limites que protegem memória e tempo de leitura.
+São 0 processos de servidor e 0 conexões; margem de pico e perda de
+instância não se aplicam, e sem Kubernetes não há orçamento de
+interrupção de pods. A cota a observar é o tamanho da pasta conferida,
+declarado nos tetos acima. Revisar se a validação virar serviço
+hospedado.

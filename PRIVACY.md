@@ -24,3 +24,21 @@
   SECURITY.md; encarregado/DPO responde por esse canal.
 - IA Aplicada: quando houver modelo/IA, a interface declara uso,
   limites e revisão humana para decisão sobre pessoa.
+
+## XML da nota: retenção zero fora da máquina (29/12/2026)
+
+O validador lê os XMLs na máquina de quem emite e não envia nota para
+servidor algum; o relatório em HTML ou CSV só existe se a pessoa
+exportar e guardar onde ela decidir. Prazo por finalidade: durante a
+varredura, o conteúdo vive na memória do aplicativo; fechada a
+varredura, não resta cópia feita pelo programa, e a eliminação do que
+a pessoa exportou é apagar o arquivo exportado, incluindo as cópias
+nos backups dela no ciclo desses backups. Nenhuma hipótese do artigo
+16 é invocada pelo programa para conservar nota de cliente. Impacto,
+artigos 5, XVII, e 38: a nota contém dado de emitente, destinatário e
+operação, e o risco alto seria vazamento desse conteúdo; as
+mitigações são operação offline, recusa de entidade XML, teto de
+tamanho por arquivo e de arquivos por varredura e ausência de
+telemetria. Sem envio nem guarda pelo programa, não há operação de
+alto risco a relatar; se surgir sincronização ou conta, o relatório de
+impacto precisa existir antes do lançamento dessa função.
