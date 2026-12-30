@@ -18,3 +18,13 @@ instância não se aplicam, e sem Kubernetes não há orçamento de
 interrupção de pods. A cota a observar é o tamanho da pasta conferida,
 declarado nos tetos acima. Revisar se a validação virar serviço
 hospedado.
+
+## Quando chamar uma pessoa (ESP-20, 2026-12-30)
+
+Chame uma pessoa quando o validador aprovar nota que a regra reprova,
+ou travar a conferencia de uma pasta inteira em dia de emissao, e
+houver gesto util ao alcance, como orientar a nao emitir, voltar a
+versao anterior ou corrigir a regra publicada. Urgencia do prazo,
+acao possivel e impacto visivel precisam andar juntos. Arquivo
+isolado ilegivel, recusado com motivo claro, e comportamento
+esperado e nao acorda ninguem.

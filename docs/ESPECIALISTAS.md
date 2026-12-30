@@ -107,3 +107,19 @@ audit desta manhã preservada e sem mudança visual.
 - ESP-14 QA: PASSA. tests/esp08-14-2026-12-29.test.ts cobre o caso de
   uso de conferir antes de emitir nos três fluxos e adivinha erro em
   entidade XML, vazio e lixo.
+
+## ESP-15 a ESP-21 (2026-12-30)
+
+Validador local de NF-e e NFC-e sem imagem de conteudo: img, picture,
+fundo raster e new Image buscados, os unicos img sao payload de teste
+adversarial, ESP-15 N/A nomeado. A janela unica ja tem titulo que diz
+o que valida, sem abas de vista (ESP-16). ESP-17: o seletor aguardado
+da QA visual agora avisa com nome quando nao aparece, e o except do
+check-links declara o arquivo pulado. Criado .env.example com
+navegador, ferramentas visuais e os nomes dos segredos de assinatura
+lidos so no CI, nenhum valor real, e .gitignore fechado para .env e
+variantes com excecao do exemplo (ESP-18). ESP-19 conferido correto,
+dependency review em pull_request com severidade alta e SHA completo.
+ESP-20 no SLO trata de nota aprovada que deveria reprovar. ESP-21
+N/A nomeado: validacao por regra e esquema fiscal, sem treino nem
+inferencia na busca.
